@@ -54,6 +54,8 @@ Task {
 }
 ```
 
+An engine you link ships its own third-party notices, which IRKit's list does not include. Pass them to [`IRCreditsView`](../reference/ircreditsview.md) or `.irCreditsSheet(isPresented:additionalAttributions:)` as `additionalAttributions`, so your credits screen shows them after IRKit's. See [Open-source credits](configuration.md#open-source-credits).
+
 ## Availability and Validation
 
 Because the engine is optional, the SDK gates every offline path behind a runtime availability check and never crashes when the package is absent:

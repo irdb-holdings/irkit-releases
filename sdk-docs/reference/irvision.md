@@ -248,6 +248,42 @@ Progress callbacks are delivered on the main thread so they can drive a download
 
 ## Type Properties
 
+### attributions
+
+The third-party components compiled into IRKit, with their license notices.
+
+```swift
+static var attributions: [IRAttribution] { get }
+```
+
+#### Discussion
+
+IRKit links only Apple system frameworks; these are open-source components whose source is compiled into the framework. Their licenses ask that the notice ship with your app, so show this list in your credits or legal screen, with [`IRCreditsView`](ircreditsview.md) or your own UI. Available before [`configure(with:)`](irvision.md#configurewith).
+
+### attributionsText
+
+[`attributions`](irvision.md#attributions) as one plain-text document, for an app that renders its own legal screen or concatenates notices from several SDKs.
+
+```swift
+static var attributionsText: String { get }
+```
+
+#### Discussion
+
+Each component starts with its name, version, license and source URL, followed by its full notice; components are separated by a rule.
+
+### buildInfo
+
+Version, build number and configured environment of the linked IRKit.
+
+```swift
+static var buildInfo: IRBuildInfo { get }
+```
+
+#### Discussion
+
+Available before [`configure(with:)`](irvision.md#configurewith); [`environment`](irbuildinfo.md#environment) is `nil` until then.
+
 ### isOfflineEngineAvailable
 
 Whether a host has registered an offline recognition engine for the active lens.
@@ -284,6 +320,47 @@ The [`IROfflineSyncStats`](irofflinesyncstats.md) returned by the last successfu
 static var lastOfflineSyncStats: IROfflineSyncStats? { get }
 ```
 
+### lastRecognizedIRCode
+
+The IRCODE that IRKit’s scanning views recognized most recently, or `nil`.
+
+```swift
+static var lastRecognizedIRCode: ImageModel? { get }
+```
+
+#### Discussion
+
+[`IRCameraView`](ircameraview.md) (Live+ matches, capture-button shots and camera-roll picks) and [`IRTapToScanView`](irtaptoscanview.md) set it. It is `nil` before the first match, and it goes back to `nil` when:
+
+- a live match leaves the view (the IRCODE has not been seen for a few seconds),
+- a capture-button shot, a camera-roll pick or a tap-to-scan finds no IRCODE,
+- you call [`clearLastRecognizedIRCode()`](irvision.md#clearlastrecognizedircode).
+
+It reports every recognition, including one whose built-in result UI the host suppressed from `onIRCodeRecognized`. Direct calls such as [`identifyImage(_:recordsScan:)`](irvision.md#identifyimage_recordsscan) do not set it: their caller already has the result.
+
+To be told when it changes, iterate [`lastRecognizedIRCodeStream`](irvision.md#lastrecognizedircodestream).
+
+### lastRecognizedIRCodeStream
+
+A stream of [`lastRecognizedIRCode`](irvision.md#lastrecognizedircode): its current value first, then every change.
+
+```swift
+static var lastRecognizedIRCodeStream: AsyncStream<ImageModel?> { get }
+```
+
+#### Discussion
+
+Each access returns a new, independent stream, so any number of observers can listen at once. A value is delivered only when the recognized IRCODE changes: the same IRCODE staying in view is not repeated. A slow consumer receives the newest value, never a backlog. The stream never finishes on its own; stop it by cancelling the task that iterates it.
+
+```swift
+// SwiftUI: the task is cancelled when the view goes away.
+.task {
+    for await imageModel in IRVision.lastRecognizedIRCodeStream {
+        recognized = imageModel
+    }
+}
+```
+
 ### offlineEngine
 
 The host-registered offline recognition engine for the **active** lens, if any.
@@ -316,6 +393,18 @@ static var offlineEngineStatus: IROfflineEngineStatus { get }
 
 Updated by [`setOfflineEngineEnabled(_:)`](irvision.md#setofflineengineenabled_) / [`registerOfflineRecognitionEngine(_:)`](irvision.md#registerofflinerecognitionengine_) and published via `Notification.Name.irkitOfflineEngineStatusChanged`.
 
+### sdkVersion
+
+The IRKit release version, such as `"26.24.0"`.
+
+```swift
+static var sdkVersion: String { get }
+```
+
+#### Discussion
+
+Read from the linked framework, so it always names the release your app ships with: the release tag of `irkit-releases` and the version your `Package.swift` pins. Available before [`configure(with:)`](irvision.md#configurewith).
+
 ### shared
 
 The shared singleton instance of IRVision. Use this property to access image recognition functionality throughout your app.
@@ -325,6 +414,18 @@ static var shared: IRVision { get }
 ```
 
 ## Type Methods
+
+### clearLastRecognizedIRCode()
+
+Sets [`lastRecognizedIRCode`](irvision.md#lastrecognizedircode) to `nil`, and tells every [`lastRecognizedIRCodeStream`](irvision.md#lastrecognizedircodestream) listener, when it holds an IRCODE.
+
+```swift
+static func clearLastRecognizedIRCode()
+```
+
+#### Discussion
+
+Use it when your app has finished with a match, for example after dismissing your own result screen, so the next recognition of the same IRCODE is reported again.
 
 ### configure(with:)
 

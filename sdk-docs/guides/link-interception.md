@@ -38,7 +38,16 @@ IRCameraView()
 [`IRResultLinkTapInfo`](../reference/irresultlinktapinfo.md) exposes the information host apps usually need:
 
 - `kind`: whether the action came from a general link, scan-to-site action, or product
-- `source`: where in the UI the tap happened
+- `source`: where in the UI the tap happened. `.similarProduct` is a row in a result card's **Similar models** list (see [Similar products on result cards](camera-view.md#similar-products-on-result-cards)): `kind` is `.product`, `openInNewWindow` is `true`, and IRKit opens it in the external browser when you return `false`. `Source` can gain cases in later releases, so a `switch` over it needs `@unknown default`:
+
+  ```swift
+  switch info.source {
+  case .similarProduct: openProductInApp(info.url)
+  case .productButton: addToCart(info.url)
+  case .linkChip, .callToActionButton, .collapsedCardTap: break
+  @unknown default: break
+  }
+  ```
 - `url`: the destination to open, with the scan’s attribution already added
 - `urlString`: the destination as the IRCODE’s owner entered it, before attribution
 - `clickID`: the click ID IRKit sent on this tap’s statistics event

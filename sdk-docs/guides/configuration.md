@@ -126,6 +126,55 @@ IRVision.shared.identifyUser("user-456")
 IRVision.shared.setHapticFeedbackEnabled(true)
 ```
 
+## SDK Version and Build Info
+
+[`IRVision.sdkVersion`](../reference/irvision.md#sdkversion) is the IRKit release your app links, such as `"26.24.0"`: the release tag your `Package.swift` pins, read from the framework itself. [`IRVision.buildInfo`](../reference/irvision.md#buildinfo) adds the build number and the environment you passed to [`configure(with:)`](../reference/irvision.md#configurewith) (`nil` before it). Both are available before configuration.
+
+Include them in support requests and diagnostics, so a report names the exact release:
+
+```swift
+print(IRVision.sdkVersion)   // 26.24.0
+print(IRVision.buildInfo)    // IRKit 26.24.0 (1), production
+```
+
+The same version is reported as `libraryVersion` on IRKit's analytics events.
+
+## Open-source Credits
+
+IRKit links only Apple system frameworks, but it compiles in a few open-source components whose licenses ask that apps ship their notices. [`IRVision.attributions`](../reference/irvision.md#attributions) lists them as [`IRAttribution`](../reference/irattribution.md) values (name, version, SPDX license identifier, source URL and the full notice). Show them in your credits or legal screen in one of three ways:
+
+- Push or embed [`IRCreditsView`](../reference/ircreditsview.md), a list where each component expands to its notice:
+
+  ```swift
+  NavigationLink("Open-Source Licenses") {
+      IRCreditsView()
+  }
+  ```
+
+- Present it as a sheet with a close button, with `.irCreditsSheet(isPresented:additionalAttributions:)`:
+
+  ```swift
+  Button("Credits") { showCredits = true }
+      .irCreditsSheet(isPresented: $showCredits)
+  ```
+
+- Render your own screen from [`IRVision.attributionsText`](../reference/irvision.md#attributionstext), the same list as one plain-text document, or from `IRVision.attributions`.
+
+To list components your app ships next to IRKit (an offline recognition engine you link, for example), create `IRAttribution` values and pass them as `additionalAttributions`; they appear after IRKit's own:
+
+```swift
+let engineNotice = IRAttribution(
+    name: "MyEngine",
+    version: "2.1.0",
+    license: "Apache-2.0",
+    url: URL(string: "https://example.com/my-engine"),
+    licenseText: engineLicenseText
+)
+IRCreditsView(additionalAttributions: [engineNotice])
+```
+
+All of these work before `configure(with:)`. From UIKit, wrap the view in a hosting controller: `UIHostingController(rootView: IRCreditsView())`.
+
 ## Recommended Startup Pattern
 
 Configure IRKit once during app startup, before presenting [`IRCameraView`](../reference/ircameraview.md) or calling [`identifyImage(_:recordsScan:)`](../reference/irvision.md#identifyimage_recordsscan).

@@ -2,6 +2,26 @@
 
 Releases of IRKit for iOS, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [26.24.0] - 2026-11-30
+
+Feature parity with IRKit for Android: tap-to-scan gains a built-in scan button, a recognized-model callback and host-owned capture; the camera view reports misses; apps can observe the last recognized IRCODE, read the SDK version and show open-source credits. This release removes `IRCameraMode` and the mode-selector modifiers of `IRCameraView`, deprecated with no effect since the camera became Live+ only: delete the calls.
+
+### Added
+
+- `IRTapToScanView` and `.irTapToScan(...)` can capture frames themselves from the media the host is playing: pass `mediaURL` and `playbackPosition` instead of `captureFrame`, and IRKit decodes the exact frame at the player's position on every burst attempt, without the host's player controls. HTTP Live Streaming cannot be decoded, so those attempts use the optional `fallbackFrame`.
+- `IRTapToScanView` and `.irTapToScan(...)` can draw a built-in "SCAN WITH IRCODE" button, styled with the new `IRTapToScanButtonStyle`, and can start a scan on a half-second long press over the video (`scanButton:` and `scansOnLongPress:`, both off by default).
+- `IRTapToScanView` and `.irTapToScan(...)` take an `onIRCodeRecognized` callback that receives the matched `ImageModel` once per scan, just before `onScanFinished(true)`.
+- `IRCameraView.onIRCodeNotRecognized(_:)` reports a capture-button shot or camera-roll pick that finds no IRCODE, with the query image; return `true` to replace the built-in "No match found" indicator with your own UI.
+- `IRVision.lastRecognizedIRCode` holds the IRCODE that `IRCameraView` or `IRTapToScanView` recognized most recently, `IRVision.lastRecognizedIRCodeStream` delivers it and each change as an `AsyncStream`, and `IRVision.clearLastRecognizedIRCode()` resets it.
+- `IRVision.sdkVersion` and `IRVision.buildInfo` report the linked IRKit release, its build number and the configured environment, and are available before `configure(with:)`.
+- `IRVision.attributions`, `IRVision.attributionsText`, `IRCreditsView` and `.irCreditsSheet(isPresented:additionalAttributions:)` list the open-source components compiled into IRKit with their license notices, so apps can ship them in a credits screen alongside their own.
+- Result cards for retail products list similar models: up to eight near-identical products with photo, title and price. A tap reaches `onResultLinkTapped` with the new `IRResultLinkTapInfo.Source.similarProduct` and opens the product in the external browser. An exhaustive `switch` over `IRResultLinkTapInfo.Source` must now handle `.similarProduct` or include `@unknown default`.
+
+### Fixed
+
+- Fixed an issue where art cards were shown as general result cards when the service returned their card type in lower case.
+- Fixed an issue where analytics events reported `libraryVersion` 26.17.0 regardless of the IRKit release in use.
+
 ## [26.23.1] - 2026-11-04
 
 The lens recognizes in all four orientations: what the user sees in the camera is what reaches the engine, upright, however the phone is held.
