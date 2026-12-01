@@ -167,7 +167,7 @@ The consumer ProGuard rules now keep only what IRKit reaches by name, not whole 
 - **Art cards are off by default.** An art-card match is no result unless `IRKitConfiguration(showsArtCards = true)`.
 - **No offline banner.** `IRKitLens` no longer shows "No internet connection"; offline, the lens stays clean and keeps running. Show your own from `ConnectivityMonitor.isOnline` if you want one. The yellow "requires good internet service" pill is gone too.
 - **Result card links open in the in-app browser** (Chrome Custom Tabs), except links marked Open in Browser and non-web links. The match bar opens the Open-in-Browser link. Handle `onResultLinkTapped` to open links yourself.
-- **The gallery button shows by default** (`enableCameraRoll = true`).
+- **No gallery button.** It belonged to the Snapshot mode's bottom bar, which is gone with the mode selector (section 5); `enableCameraRoll` has no visible effect in Live+, as on iOS. To search a photo the user picks, open the picker yourself and call [`IRKit.identifyImage(bitmap)`](../integration/headless-recognition.md).
 - **Similar models** can appear on expanded result cards for retail product IRCODEs.
 - **String resources are prefixed `irkit_`.** If you overrode IRKit strings: `close` → `irkit_close`, `ircode_not_found_title` → `irkit_ircode_not_found_title`, `create_ircode_*` → `irkit_create_ircode_*`, `lens_offline_*` → `irkit_lens_offline_*`. Every IRKit string can now be translated with `values-<lang>/strings.xml`.
 - **Binary change** to the `ImageModelShared` constructor and `copy` (new fields). Do not construct `ImageModelShared` yourself.

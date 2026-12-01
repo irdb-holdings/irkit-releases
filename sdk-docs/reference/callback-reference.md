@@ -16,7 +16,7 @@ All `IRKitLens` callbacks run on the main thread.
 | `onCameraError`              | `IRCameraError`         | —         | The camera cannot run. See [Camera Errors](../integration/camera-controls.md#camera-errors) |
 | `onBackButtonTapped`         | —                       | —         | The back button or the system back gesture |
 | `onImageCaptured`            | `Bitmap`                | —         | A photo was captured with the shutter |
-| `onSelectImage`              | —                       | —         | The gallery button, when you replace the built-in picker |
+| `onSelectImage`              | —                       | —         | The capture bar's gallery button, when you replace the built-in picker (not shown in Live+) |
 | `onTorchToggle`              | `Boolean`               | —         | The torch was switched on or off |
 | `onSnapshotSearchingChanged` | `Boolean`               | —         | A capture started or finished searching |
 

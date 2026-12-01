@@ -19,7 +19,7 @@ IRKitLens(
 ```
 
 - Called on the main thread with the [`ImageModelShared`](../models/imagemodel-shared.md) of the match, once its details have loaded.
-- Called in every mode: live scanning, a capture with the shutter, and a gallery pick.
+- Called for live scanning and for a capture with the shutter.
 - Called once per IRCODE per match cycle: again only after the IRCODE left view or another one was recognized.
 - Return `true` to hide all of IRKit's result UI for that match (result cards, the scan-to-site auto-open, the capture details sheet) and show your own. Return `false` to let IRKit show it as well.
 - The scan is recorded in IRCODE's statistics either way.
