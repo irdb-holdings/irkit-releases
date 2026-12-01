@@ -20,10 +20,10 @@ order: 8
 ## Minimal Integration
 
 1. Add `com.irdb:irkit-ui` and the companion AARs as shipped.
-2. Call [`Tap2Scan.initialize(context, subscriptionKey)`](initialize-and-layout.md) with a non-blank key **before** constructing `Tap2ScanLens`.
+2. Call [`Tap2Scan.initialize(context, IRKitConfiguration(subscriptionKey, analyticsCompany))`](initialize-and-layout.md) **before** constructing `Tap2ScanLens`.
 3. Layout: host media view + `Tap2ScanLens` MATCH_PARENT on top (transparent overlay). Idle regions do not steal touches, so player controls keep working.
 4. **Recommended:** [`setHostOwnedCapture(mediaUri, positionMs, onBeforeCapture)`](capture-modes.md#host-owned-capture) with the same URI the player uses and playhead milliseconds.
-5. Optional: `setOnImageRecognized`, `setOnNoMatch`, `setOnCardsDismissed`.
+5. Optional: `setOnImageRecognized`, `setOnNoMatch`, `setOnCardsDismissed`, [`setOnResultLinkTapped`](tap2scanlens-api.md#link-taps), a [per-content subscription key](initialize-and-layout.md#a-lens-per-piece-of-content), and [Slide-Over results](initialize-and-layout.md#landscape-results-beside-the-video-slide-over) in landscape.
 
 Do not call `IREngine` from host code for Tap2Scan flows — the lens owns recognition.
 

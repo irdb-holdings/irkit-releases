@@ -11,15 +11,16 @@ Hardware, OS, and permission requirements match what the sample app uses success
 | Setting       | Value (the sample app) | Notes                      |
 | ------------- | ---------------------- | -------------------------- |
 | `minSdk`      | **33**                 | Android 13+                |
-| `compileSdk`  | 35                     | Match or exceed the sample |
+| `compileSdk`  | **35**                 | Required: the AARs declare `minCompileSdk` 35 |
 | `targetSdk`   | 35                     | Match or exceed the sample |
-| Java / Kotlin | 17                     | JVM target 17              |
+| Java          | 17                     | JVM target 17              |
+| Kotlin        | **2.3** or newer       | The AARs are built with Kotlin 2.4 and depend on `kotlin-stdlib` 2.4.21; an older Kotlin compiler cannot read them |
 
 ## Hardware
 
 - [`IRKitLens`](../components/irkitlens-overview.md): rear camera required — declare `android.hardware.camera` with `android:required="true"`
 - [Tap2Scan](../tap2scan/overview.md): no camera — the host owns video / media playback
-- Portrait orientation recommended for the IRKitLens Activity
+- Portrait orientation recommended for the IRKitLens Activity. To follow the device into landscape, pass `IRKitLens(allowLandscape = true)` and declare `android:configChanges="orientation|screenSize"` on the Activity
 
 ## Manifest Permissions
 
@@ -40,8 +41,8 @@ Before opening the lens, grant at least camera and location (fine + coarse). The
 
 `IRKit.initialize` may throw `IRKitMissingPermissionsException` if required permissions are still missing — catch it, request permissions, then retry.
 
-## Build Tooling (Sample)
+## Build Tooling
 
-- Android Gradle Plugin `8.13.2`
-- Kotlin `2.2.21` with Compose compiler plugin
-- Gradle wrapper `8.13`
+- Kotlin `2.3` or newer, with the matching Compose compiler plugin (the AARs are built with Kotlin `2.4.21`)
+- `compileSdk` 35 or newer
+- An Android Gradle Plugin and Gradle version that support your Kotlin version

@@ -41,12 +41,12 @@ Beyond the IRKit AARs, the sample app declares AndroidX and Compose libraries so
 
 `com.irdb:irkit-ui` depends on `androidx.browser:browser:1.8.0` for Chrome Custom Tabs — an in-app browser with Close (iOS `SFSafariViewController` parity). The library uses it when opening http(s) result links and when microsite navigation ejects cross-host or `target=_blank` destinations.
 
-Clients normally get this **transitively** via the published UI AAR. You do **not** need to wire Custom Tabs yourself for default Tap2Scan / SmartView link opens. Non-http(s) schemes (`tel:`, `mailto:`, custom) use a system `ACTION_VIEW` instead.
+Clients normally get this **transitively** via the published UI AAR. You do **not** need to wire Custom Tabs yourself. `IRKitLens` opens a result card's web links in the in-app browser too, except a link marked Open in Browser, which goes to the default browser; to open links yourself, see [Result Handling](../integration/result-handling.md#link-and-product-taps). Non-http(s) schemes (`tel:`, `mailto:`, custom) use a system `ACTION_VIEW` instead.
 
 > **Note:** Prefer the sample’s Compose BOM and activity-compose versions when integrating. Mismatched Compose stacks are a common source of runtime crashes.
 
-## Gradle Plugins (Sample)
+## Kotlin and Compose Compiler
 
-- `com.android.application` AGP 8.13.2
-- `org.jetbrains.kotlin.android` 2.2.21
-- `org.jetbrains.kotlin.plugin.compose` 2.2.21 — required when Compose is enabled
+- Kotlin **2.3 or newer**. The IRKit AARs are built with Kotlin 2.4.21, carry Kotlin 2.4 metadata and depend on `org.jetbrains.kotlin:kotlin-stdlib` 2.4.21, which Gradle resolves for you. With Kotlin 2.2 or older, compiling against them fails with an incompatible-metadata error.
+- `org.jetbrains.kotlin.plugin.compose` at your Kotlin version: required when Compose is enabled.
+- `compileSdk` 35 or newer: the AARs set `minCompileSdk` 35.

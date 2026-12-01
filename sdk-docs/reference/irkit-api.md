@@ -4,34 +4,50 @@ description: "The IRKit and IRKitUI entry points"
 order: 11
 ---
 
-## IRKit (Irkit-library)
+## IRKit (irkit-library)
 
-| API                                          | Description                                                                                                                                                       |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `IRKit.initialize(context, subscriptionKey)` | Set up the SDK (Java: `IRKit.Companion.initialize`). Call as close as possible to opening [`IRKitLens`](../components/irkitlens-overview.md) — not at cold start. |
-| `IRKit.isInitialized()`                      | Whether initialize already succeeded                                                                                                                              |
-| `IRKit.getInstance()`                        | Access configuration and related helpers after init                                                                                                               |
-| `getConfiguration()`                         | Pass into `IREngine.setConfiguration`                                                                                                                             |
+Package `com.irdb.irkit`. From Java, call the companion: `IRKit.Companion.initialize(…)`.
+
+| API                                                      | Description |
+| -------------------------------------------------------- | ----------- |
+| `IRKit.initialize(context, configuration: IRKitConfiguration)` | Set up the SDK; see [Initialize IRKit](../getting-started/initialize.md). Call as close as possible to opening [`IRKitLens`](../components/irkitlens-overview.md), not at cold start |
+| `IRKit.isInitialized()`                                  | Whether initialize already succeeded |
+| `IRKit.getInstance()`                                    | The initialized instance |
+| `getConfiguration()`                                     | The `IRKitConfiguration` IRKit was initialized with |
+| `getImageRecognitionObserver()`                          | `lastSeenImageShared: StateFlow<ImageModelShared?>`, the most recent match |
+| `suspend IRKit.identifyImage(bitmap, recordsScan = true)` | Recognize one image with no camera UI. See [Headless Recognition](../integration/headless-recognition.md) |
+| `suspend IRKit.identifyImage(schedule, framing, firstFrame, recordsScan) { captureFrame }` | Burst recognition over a moving source |
+| `suspend IRKit.fetchIRCode(imageId)`                     | A known IRCODE by ID |
+| `IRKit.identifyUser(userID)`                             | Your user's ID for analytics; null reverts. See [Analytics for Your App](../integration/analytics.md) |
+| `IRKit.setDeviceID(deviceID)`                            | Replace the analytics device ID; null sends none |
+| `IRKit.setGazeBoundingMode(enabled)`                     | Turn [Gaze Bounding Mode](../integration/camera-controls.md#gaze-bounding-mode) on or off at runtime |
+| `IRKit.setGazePoint(x, y)`                               | The normalized point the gaze model looks around (default 0.5, 0.5) |
+| `IRKit.offlineEngineEnabled`, `setOfflineEngineEnabled`, `offlineEngineStatus`, `offlineSyncState`, `clearOfflineCache`, `recognizeOffline`, … | Offline recognition; see the [Offline API](../offline/offline-api.md) |
+| `getInstance().prepopulateOfflineData(force, onProgress, onResult)` | Download the offline catalog |
 
 `IRKitMissingPermissionsException` exposes `missingPermissions: List<String>` when initialize is blocked by permissions.
 
 ## IREngine
 
 ```kotlin
-val irEngine = IREngine(context).apply {
-    setConfiguration(IRKit.getInstance().getConfiguration())
-}
+val irEngine = IREngine(context) // after IRKit.initialize
 ```
 
-Construct and configure the engine; pass it to [`IRKitLens`](../components/irkitlens-overview.md). You do not need deeper engine APIs for a standard integration.
+Construct one per scanner screen and pass it to [`IRKitLens`](../components/irkitlens-overview.md). It reads the configuration given to `IRKit.initialize` and has no other public API.
 
-## IRKitUI (Irkit-ui)
+## IRKitUI (irkit-ui)
 
-| API                                                | Description                                                 |
-| -------------------------------------------------- | ----------------------------------------------------------- |
-| `IRKitUI.deInitialize()`                           | Release resources when leaving the lens screen              |
-| `IRKitUI.getBuildInfo()` / `getBuildInfo(context)` | Library version, environment, client name for display/debug |
-| `IRKitUI.showCredits(context)`                     | Open credits / attributions UI                              |
-| `IRKitUI.getEdgeAttributions()`                    | Offline edge OSS attribution text when applicable           |
+Package `com.irdb.irkitui`.
 
-> **Note:** Prefer `IRKit.initialize` as the entry point for a normal integration.
+| API                              | Description |
+| -------------------------------- | ----------- |
+| `IRKitUI.deInitialize()`         | Release resources when leaving the lens screen |
+| `IRKitUI.isInitialized()`        | Whether the UI layer is set up |
+| `IRKitUI.getBuildInfo()`         | `IRKitBuildInfo`: `libraryVersion`, `environment`, `companyName`, `backendUrl`, `irEngineUrl` of the initialized configuration, for display or support |
+| `IRKitUI.showCredits(context)`   | Open the open-source credits screen |
+| `IRKitUI.getEdgeAttributions()`  | Offline engine open-source attribution text, when the engine is in your build |
+| `IRResultCardPreview(image, modifier, expanded, onResultLinkTapped)` | IRKit's result card outside the lens. See [Result Handling](../integration/result-handling.md#a-result-card-outside-the-lens) |
+
+## Connectivity (irkit-library)
+
+`com.irdb.irkit.network.ConnectivityMonitor.isOnline` (`StateFlow<Boolean>`) and `refreshFromSystem(reason)`. See [Automatic Switching](../offline/automatic-switching.md).

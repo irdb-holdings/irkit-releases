@@ -1,21 +1,31 @@
 ---
 title: "Offline Troubleshooting"
 description: "Common offline issues and their fixes"
-order: 23
+order: 25
 ---
 
 ## Lens Finds Nothing While Offline
 
 - Confirm a sync completed with `Success` (or `Skipped` after a prior success) **before** opening the lens.
 - Do not open the lens during the first sync — wait for the callback.
-- If the device never synced successfully, there is no local collection to match against.
+- If the device never synced successfully, there is no local collection to match against. `IRKit.isOfflineRecognitionAvailable()` returns `true` only when the engine is ready and the collection is not empty.
+- Confirm offline is still on (`IRKit.offlineEngineEnabled`).
 
 ## `OfflineSyncResult.NotAvailable`
 
-Offline mode is not enabled for this client / subscription. There is no app flag to flip — contact IRKit to enable offline for your account.
+Read `IRKit.offlineEngineStatus`:
+
+- `NotEnabled` — your app has not turned offline on. Set `IRKit.offlineEngineEnabled = true` after `IRKit.initialize` (Java: `IRKit.Companion.setOfflineEngineEnabled(true)`), then sync again. Offline recognition is off by default.
+- `Unavailable(NOT_INTEGRATED)` — the on-device engine is not in your build (`IRKit.isOfflineEngineAvailable` is `false`). Check that your build resolves every IRKit artifact at the same version and does not exclude transitive dependencies.
+- `Unavailable(PREFLIGHT_FAILED)` — the engine could not start on this device. Offline recognition is not available there; the lens keeps working online.
+
+## Setting `offlineEngineEnabled` Throws `IllegalStateException`
+
+It was set before `IRKit.initialize`. Initialize first; the choice is stored, so later launches apply it during `initialize`.
 
 ## `OfflineSyncResult.Failed`
 
+- A `clearOfflineCache()` call during the sync aborts it and reports `Failed`; sync again.
 - Confirm the device is online (Wi-Fi preferred).
 - Confirm `IRKit.initialize` already succeeded with a valid key.
 - Show `Failed.message` to the user and offer Retry.
@@ -23,11 +33,11 @@ Offline mode is not enabled for this client / subscription. There is no app flag
 
 ## Sync Always Returns `Skipped`
 
-That usually means the local collection is still within the resync window (or a sync is already running). For a forced refresh, call with `force = true`.
+That usually means the local collection is still within the resync window, `IRKit.offlineResyncWindowMinutes` (default 30), or a sync is already running (`IRKit.offlineSyncState.value.isSyncing`). For a forced refresh, call with `force = true`, or shorten the window.
 
 ## Java Callback Compile / Runtime Issues
 
-Return `kotlin.Unit.INSTANCE` from the Java lambda passed to `prepopulateOfflineData`.
+Return `kotlin.Unit.INSTANCE` from the Java lambdas passed to `prepopulateOfflineData`. The `suspend` members (`setOfflineEngineEnabled` with a status, `isOfflineRecognitionAvailable`, `clearOfflineCache`, `recognizeOffline`) cannot be called from Java directly; see [Enable and Status](enable-and-status.md#from-java).
 
 ## Initialize / Permissions Failures
 

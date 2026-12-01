@@ -4,9 +4,21 @@ description: "Common issues and their fixes"
 order: 25
 ---
 
-## Initialize Fails / Blank Key
+## Initialize Fails / Blank Key or Company
 
-Set `irkitSubscriptionKey` in `local.properties` and rebuild so `BuildConfig` updates. Confirm the key is non-empty at runtime.
+`IRKitConfiguration` throws `IllegalArgumentException` when `subscriptionKey` or `analyticsCompany` is blank. Set `irkitSubscriptionKey` in `local.properties` and rebuild so `BuildConfig` updates, and pass the company identifier IRCODE gave you.
+
+## Compile Error: Incompatible Kotlin Metadata, or minCompileSdk
+
+The AARs need Kotlin 2.3 or newer and `compileSdk` 35 or newer. See [App Dependencies](../getting-started/dependencies.md#kotlin-and-compose-compiler).
+
+## Code from an Older Release No Longer Compiles
+
+Initialization, several `IRKitLens` callbacks and the public API changed in 2026.4. See the [Migration Guide](migration-2026-4.md).
+
+## Art-card IRCODEs Are Not Recognized
+
+Art cards are off by default: set `IRKitConfiguration(showsArtCards = true)`.
 
 ## IRKitMissingPermissionsException
 
@@ -28,7 +40,7 @@ Always call `IRKitUI.deInitialize()` in the host Activity `onStop`. Re-initializ
 
 ## Tap2Scan Initialize Fails
 
-Call `Tap2Scan.initialize(context, subscriptionKey)` with a non-blank key before constructing `Tap2ScanLens`. If `IRKit` is already initialized, the key must match.
+Call `Tap2Scan.initialize(context, IRKitConfiguration(subscriptionKey, analyticsCompany))` before constructing `Tap2ScanLens`. Calling it again with a different key switches to that key.
 
 ## Tap2Scan Scan
 
@@ -36,4 +48,4 @@ Leave the video playing during scan. Do not pause in `onBeforeCapture`. See [Hos
 
 ## Need Library Version for Support
 
-Use `IRKitUI.getBuildInfo()` or the sample’s `BuildConfig.IRKIT_VERSION`.
+Use `IRKitUI.getBuildInfo().libraryVersion` (or `Tap2Scan.libraryVersion`), or the sample’s `BuildConfig.IRKIT_VERSION`. For detailed logs, set `IRKitConfiguration(enableDebugLogging = true)`.

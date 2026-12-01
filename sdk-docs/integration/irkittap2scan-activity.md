@@ -10,8 +10,8 @@ order: 7
 
 ## Prerequisites
 
-1. Subscription / API key set and app rebuilt (never hardcode it)
-2. [`Tap2Scan.initialize(context, key)`](../tap2scan/initialize-and-layout.md) called in this Activity `onCreate` — as close as possible to showing the overlay, not in `Application.onCreate`
+1. Subscription / API key and company identifier (`analyticsCompany`) from IRKit set, and app rebuilt (never hardcode the key)
+2. [`Tap2Scan.initialize(context, IRKitConfiguration(…))`](../tap2scan/initialize-and-layout.md) called in this Activity `onCreate` — as close as possible to showing the overlay, not in `Application.onCreate`
 3. A media URI the player will play (HLS, file, or other). You will pass the **same** string to [`setHostOwnedCapture`](../tap2scan/capture-modes.md#host-owned-capture)
 
 ## What the Sample Does
@@ -35,7 +35,13 @@ class IRKitTap2ScanActivity : ComponentActivity() {
 
         val subscriptionKey = /* BuildConfig / secrets — required, non-blank */
         val streamUrl = /* same URI the player will play */
-        Tap2Scan.initialize(this, subscriptionKey)
+        Tap2Scan.initialize(
+            this,
+            IRKitConfiguration(
+                subscriptionKey = subscriptionKey,
+                analyticsCompany = "your-company", // required, non-blank
+            ),
+        )
 
         setContent {
             val context = LocalContext.current
@@ -74,6 +80,10 @@ class IRKitTap2ScanActivity : ComponentActivity() {
                         lens.setOnImageRecognized { shared: ImageModelShared ->
                             // shared.imageID, shared.previewTitle, shared.products
                         }
+                        // Optional: handle link and product taps yourself
+                        lens.setOnResultLinkTapped { info: IRResultLinkTapInfo ->
+                            false // let Tap2Scan open info.url
+                        }
                     },
                     modifier = Modifier
                         .fillMaxSize()
@@ -85,7 +95,7 @@ class IRKitTap2ScanActivity : ComponentActivity() {
 }
 ```
 
-Types used above: [`Tap2Scan`](../tap2scan/overview.md), [`Tap2ScanLens`](../tap2scan/tap2scanlens-api.md), [`ImageModelShared`](../models/imagemodel-shared.md).
+Types used above: [`Tap2Scan`](../tap2scan/overview.md), [`IRKitConfiguration`](../getting-started/initialize.md), [`Tap2ScanLens`](../tap2scan/tap2scanlens-api.md), [`ImageModelShared`](../models/imagemodel-shared.md).
 
 XML / View hosts: skip Compose. Put `PlayerView` (or your player view) and `Tap2ScanLens` as MATCH_PARENT siblings in a `FrameLayout`, call `Tap2Scan.initialize` in `onCreate`, then the same setters after `setContentView`.
 
@@ -107,4 +117,5 @@ If you declare `android:configChanges` so rotation does not recreate the Activit
 
 - [Initialize & layout](../tap2scan/initialize-and-layout.md)
 - [Host-owned capture](../tap2scan/capture-modes.md#host-owned-capture)
-- [Tap2ScanLens API](../tap2scan/tap2scanlens-api.md)
+- [Tap2ScanLens API](../tap2scan/tap2scanlens-api.md) (including [link taps](../tap2scan/tap2scanlens-api.md#link-taps))
+- [Slide-Over results in landscape](../tap2scan/initialize-and-layout.md#landscape-results-beside-the-video-slide-over)

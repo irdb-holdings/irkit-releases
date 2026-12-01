@@ -2,6 +2,54 @@
 
 Releases of the IRKit Android libraries, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2026.4.x] - Unreleased
+
+This release brings the Android SDK in line with iOS and breaks source compatibility. Read the [Migration Guide](help/migration-2026-4.md) before upgrading.
+
+### Breaking
+
+- The AARs need Kotlin 2.3 or newer and `compileSdk` 35 or newer: they are built with Kotlin 2.4.21 and depend on `kotlin-stdlib` 2.4.21. See [App Dependencies](getting-started/dependencies.md#kotlin-and-compose-compiler).
+- `IRKit.initialize(context, IRKitConfiguration(…))` and `Tap2Scan.initialize(context, IRKitConfiguration(…))` replace the `(context, subscriptionKey)` forms, which are removed. The company identifier (`analyticsCompany`) is required; blank values throw `IllegalArgumentException`. `IREngine(context)` needs no `setConfiguration` call. `IRKitUI.initialize`, `IRKitUI.getBuildInfo(context)` and `IRKitBuildInfo.clientName` are removed. See [Initialize IRKit](getting-started/initialize.md).
+- The compile-time client configurations (`ClientConfigBase`, `ClientConfig`, `LibraryClient`, `IrcodeConfig`, `KslConfig`, `LiveNationConfig`, `Tap2ScanConfig`, `ScanToSiteConfig`, `BuildConfig.LIBRARY_CLIENT`, `-PirkitClient`) are removed; their options are `IRKitConfiguration` values and `IRKitLens` parameters.
+- `IRKitLens(onIRCodeRecognized: (ImageModelShared) -> Boolean)` replaces `onImageRecognized`; it fires in every mode, once per IRCODE per match cycle, and returning `true` hides IRKit's result UI for that match. `IRKitLens(onResultLinkTapped)` replaces `onProductClicked` (product taps arrive with `kind == PRODUCT`). `analyticsCompanyName` and `analyticsAppName` are removed.
+- `Tap2ScanLinkTapInfo` is renamed `com.irdb.irkitui.IRResultLinkTapInfo` and shared with `IRKitLens`; `Tap2ScanLinkKind` / `Tap2ScanLinkSource` become `IRResultLinkTapInfo.Kind` / `Source`, `imageId` becomes `imageID`, and the factory functions are no longer public. `Source` has a new value, `SIMILAR_PRODUCT`.
+- `IRKitLens(showModeSelector)`, the Live / Snapshot selector, `ModeSelectorView` and `CameraMode` are removed. The lens scans live; add a shutter with `showCaptureButton = true`.
+- `BurstSchedule(offsetsMs: List<Int>, deadline: Double)`, with the deadline in seconds, replaces `BurstSchedule(attemptOffsetsMs, deadlineMs)`.
+- The public API is limited to what these docs describe. Theming, the UI composables, `BackendService` and the DTOs (`ProductInCampaignDto` and others), `IREngine`'s methods, `IRKit.processRawImage` / `getSimilarImages` / `getProducts`, `AnalyticsClient`, `IRKITLog` and the rest of `irkit-logging` are no longer public; `ImageModel` is an opaque type (use `ImageModelShared`). IRCODE-app features (creation, saving, accounts) are removed from `IRKit` and `IRKitLens`. The consumer ProGuard rules keep only what IRKit reaches by name. The [Migration Guide](help/migration-2026-4.md#6-apis-that-are-no-longer-public) lists replacements.
+- Offline recognition is off until the app turns it on with `IRKit.offlineEngineEnabled = true`; `prepopulateOfflineData` returns `NotAvailable` while it is off, and an aborted sync is `Failed`.
+- Art-card matches are no result unless `IRKitConfiguration(showsArtCards = true)`.
+- IRKit string resources are prefixed `irkit_` (`close` → `irkit_close`, `ircode_not_found_title` → `irkit_ircode_not_found_title`, `lens_offline_*` → `irkit_lens_offline_*`).
+
+### Added
+
+- [`IRKitConfiguration`](getting-started/initialize.md#irkitconfiguration): environment, base URL, debug logging, device ID, app source, app version, user agent, debug overlay, segmentation model, art cards, metadata languages and haptics.
+- [Headless recognition](integration/headless-recognition.md): `IRKit.identifyImage(bitmap, recordsScan)`, burst `identifyImage(schedule, framing, firstFrame, recordsScan) { captureFrame }` with `BurstSchedule.single`, and `IRKit.fetchIRCode(imageId)`, all returning `ImageModelShared`.
+- [Custom result cards](integration/result-handling.md#custom-result-cards): `IRKitLens(previewCard, detailCard)`, and `IRResultCardPreview` to draw IRKit's result card outside the lens.
+- [Camera controls and feedback](integration/camera-controls.md) on `IRKitLens`: `showCaptureButton` and `snapshotCapture`, `autoLaunchScanToSite`, `backButtonStyle` and `onBackButtonTapped`, `gazeBoundingMode` with `IRKit.setGazeBoundingMode` / `setGazePoint`, `onFrameQualityChanged` (`IRFrameQuality`, `IRQualityHint`) and `onCameraError` (`IRCameraError`).
+- `IRKitLens(enableCameraRoll, expandedCloseButtonPlacement, skipNotificationCards, suppressNotFoundDialog, allowLandscape)`.
+- Result cards list **Similar models** for retail product IRCODEs; a tap reaches `onResultLinkTapped` with `source == SIMILAR_PRODUCT` and opens externally.
+- [Analytics for your app](integration/analytics.md): `AnalyticsService.setHostContext`, `AnalyticsService.trackEvent(AnalyticsEvent)`, `IRKit.identifyUser`, `IRKit.setDeviceID`.
+- [Offline controls](offline/offline-api.md): `offlineEngineEnabled` / `setOfflineEngineEnabled`, `offlineEngineStatus`, `isOfflineEngineAvailable`, `isOfflineRecognitionAvailable()`, `offlineSyncState`, `clearOfflineCache()`, `recognizeOffline(bitmap)`, `offlineResyncWindowMinutes`, sync progress (`IROfflineSyncProgress`) and sync statistics (`IROfflineSyncStats`).
+- `ImageModelShared` gains `micrositeURL` (with the scan's attribution for headless matches), `collectionName`, `primaryLanguage`, `languages` and `servedLanguage`; `IRResultLinkTapInfo` gains `clickID`.
+- Tap2Scan: a subscription key per piece of content (`Tap2ScanLens.setSubscriptionKey`, `Tap2ScanOverlay(subscriptionKey)`), and Slide-Over landscape results beside the video (`setPanelPresentation`, `setOnPanelInsetChanged`).
+- Every IRKit string is in the string table, so an app can translate the lens with `values-<lang>/strings.xml`.
+
+### Changed
+
+- `IRKitLens` result card web links open in the in-app browser (Chrome Custom Tabs), except links marked Open in Browser and non-web links; the match bar opens the Open-in-Browser link. The `url` handed to `onResultLinkTapped` carries the scan's attribution (`irclid`, `irsid`) on third-party sites.
+- `IRKitLens` no longer shows an offline banner or the "requires good internet service" pill.
+- `Tap2Scan.initialize` no longer turns on scan-to-site auto-launch for `IRKitLens`, and called again with a different key, it switches to that key.
+- TalkBack reads the result card's Save button as "Saved" or "Not saved".
+- Expanded result cards fit tall and wide images; microsite pages size correctly.
+- Lens styling comes from your lens settings: lens name, header image (below the status bar), accent color and result-card colors. When your lens configuration allows landscape, the lens follows the device and shows results in a side panel.
+- The expanded result card springs open like iOS and keeps Share and Save visible; contact cards show Add to Contacts and Share and open the contact details; tag chips match iOS.
+
+### Fixed
+
+- `ImageModel.getLinkArray()` no longer throws `ClassCastException` when the image has a link.
+- Custom fields on result cards no longer show as a raw data map, and the compact card no longer flashes its thumbnail when the same image is recognized again.
+- Analytics events are no longer lost when the server rejects a batch, and one repeated event can no longer stall delivery.
+
 ## [2026.3.082020261126] - 2026-08-20
 
 ### Added

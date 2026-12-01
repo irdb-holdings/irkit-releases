@@ -1,55 +1,79 @@
 ---
 title: "Initialize IRKit"
-description: "Start IRKit once, after permissions are granted and your subscription key is available"
+description: "Start IRKit once with an IRKitConfiguration, after permissions are granted and your subscription key is available"
 order: 4
 ---
 
-Call initialize once before opening the scanner, after permissions are granted and your subscription / API key is available. For the no-camera overlay, call [`Tap2Scan.initialize`](../tap2scan/initialize-and-layout.md) instead (before constructing `Tap2ScanLens`) — see [IRKitTap2ScanActivity](../integration/irkittap2scan-activity.md) for the host Activity.
+Call `IRKit.initialize` once before opening the scanner, after permissions are granted and your subscription key is available. It takes one [`IRKitConfiguration`](#irkitconfiguration), the same set of values as `IRVisionConfiguration` on iOS. For the no-camera overlay, call [`Tap2Scan.initialize`](../tap2scan/initialize-and-layout.md) with the same type instead (before constructing `Tap2ScanLens`); see [IRKitTap2ScanActivity](../integration/irkittap2scan-activity.md) for the host Activity.
 
 > **Caution:** **Call `IRKit.initialize` as close as possible to opening [`IRKitLens`](../components/irkitlens-overview.md).** Do not initialize at application cold start “just in case.” Initialize when the user is about to enter the scanner (for example, immediately before starting your lens Activity), then open `IRKitLens`.
 
-## Subscription / API Key
+## Subscription Key and Company Identifier
 
-Store the key in project-root `local.properties` (do not commit):
+Two values are required:
+
+- **Subscription key:** the key IRKit issues for your app. Store it in project-root `local.properties` (do not commit). The sample app loads it into `BuildConfig.IRKIT_SUBSCRIPTION_KEY` from `app/build.gradle.kts`; rebuild after changing it.
+- **Company identifier (`analyticsCompany`):** the identifier IRCODE gives your company. Your app's scan sessions are reported under it. Use the same value your iOS app passes. A blank value throws `IllegalArgumentException`.
 
 ```properties
 irkitSubscriptionKey=YOUR_KEY_FROM_IRKIT
 ```
 
-The sample app loads it into `BuildConfig.IRKIT_SUBSCRIPTION_KEY` from `app/build.gradle.kts`. Rebuild after changing the key.
-
 ## Kotlin
 
 ```kotlin
-IRKit.initialize(context, BuildConfig.IRKIT_SUBSCRIPTION_KEY)
+IRKit.initialize(
+    context,
+    IRKitConfiguration(
+        subscriptionKey = BuildConfig.IRKIT_SUBSCRIPTION_KEY,
+        analyticsCompany = "your-company",
+    ),
+)
 ```
 
 ## Java
 
+`IRKitConfiguration` has overloaded constructors for Java: pass the values in order, up to the last one you need.
+
 ```java
-IRKit.Companion.initialize(getApplicationContext(), BuildConfig.IRKIT_SUBSCRIPTION_KEY);
+IRKit.Companion.initialize(
+        getApplicationContext(),
+        new IRKitConfiguration(BuildConfig.IRKIT_SUBSCRIPTION_KEY, "your-company"));
 ```
 
-## Parameters
+## IRKitConfiguration
 
-| Parameter              | Type      | Description                  |
-| ---------------------- | --------- | ---------------------------- |
-| `context`              | `Context` | Prefer `applicationContext`  |
-| `irkitSubscriptionKey` | `String`  | Non-blank API key from IRKit |
+Package `com.irdb.irkit`. Only the first two values are required.
+
+| Property                     | Type            | Default      | Description                                                                                                                                                           |
+| ---------------------------- | --------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `subscriptionKey`            | `String`        | required     | Your IRCODE subscription key. Blank throws `IllegalArgumentException`                                                                                                  |
+| `analyticsCompany`           | `String`        | required     | Your company identifier (see above). Blank throws `IllegalArgumentException`                                                                                          |
+| `environment`                | `IREnvironment` | `PRODUCTION` | `DEVELOPMENT`, `STAGING` or `PRODUCTION`. Leave it on production unless IRCODE tells you otherwise                                                                     |
+| `baseURL`                    | `String?`       | `null`       | Replaces the environment's REST API URL. Only when IRCODE gives you one                                                                                               |
+| `enableDebugLogging`         | `Boolean`       | `false`      | Detailed IRKit logs in Logcat. Turn it off in release builds                                                                                                          |
+| `deviceID`                   | `String?`       | `null`       | A device identifier sent with scan statistics. Change it later with `IRKit.setDeviceID`                                                                                |
+| `appSource`                  | `String`        | `"app"`      | Identifies your app in scan statistics                                                                                                                                 |
+| `appVersion`                 | `String?`       | `null`       | Your app's version, sent with scan statistics                                                                                                                          |
+| `userAgent`                  | `String?`       | `null`       | Your app's user-agent string, sent with scan statistics. `null` uses the device's                                                                                      |
+| `enableDebugOptions`         | `Boolean`       | `false`      | Shows the lens's debug overlay (the box the segmentation model draws around the subject). Android has no debug sheet                                                   |
+| `segmentationModelName`      | `String?`       | `null`       | Selects a specific bundled segmentation model. `null` lets your lens configuration choose                                                                              |
+| `showsArtCards`              | `Boolean`       | `false`      | Shows art-card IRCODEs (artist, title, year, medium) as lens results. When `false`, an art-card match is treated as no result. **Set it if your app shows art cards** |
+| `preferredMetadataLanguages` | `List<String>?` | `null`       | The languages to ask result metadata in, most preferred first, as BCP 47 tags (`"fr"`, `"en"`). `null` uses the device's languages                                     |
+| `hapticFeedbackEnabled`      | `Boolean`       | `true`       | Haptic feedback on IRKit's result cards and capture                                                                                                                    |
+
+`IRKit.getInstance().getConfiguration()` returns the configuration IRKit was initialized with.
 
 ## Checks & Errors
 
-- `IRKit.isInitialized()` / `IRKit.Companion.isInitialized()` — already set up?
-- `IRKitMissingPermissionsException` — missing camera/location; request then retry
-- Blank key — initialize fails; ensure `local.properties` and rebuild
+- `IRKit.isInitialized()` / `IRKit.Companion.isInitialized()`: already set up?
+- `IRKitMissingPermissionsException`: missing camera or location permission; request them, then retry
+- `IllegalArgumentException`: blank `subscriptionKey` or `analyticsCompany`
 
-## After Initialize — Build IREngine
+## After Initialize: Build an IREngine
 
 ```kotlin
-val config = IRKit.getInstance().getConfiguration()
-val irEngine = IREngine(context).apply {
-    setConfiguration(config)
-}
+val irEngine = IREngine(context) // reads the configuration passed to IRKit.initialize
 // Pass irEngine into IRKitLens
 ```
 

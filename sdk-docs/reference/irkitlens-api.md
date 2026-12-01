@@ -6,7 +6,7 @@ order: 12
 
 Package: `com.irdb.irkitui`. Full parameter tables: [Parameters](../components/irkitlens-parameters.md). Hosting: [`IRKitLens`](../components/irkitlens-overview.md).
 
-## Signature (Client-relevant)
+## Signature
 
 ```kotlin
 @Composable
@@ -14,18 +14,43 @@ fun IRKitLens(
     irEngine: IREngine,
     modifier: Modifier = Modifier,
     useFitScaleType: Boolean = false,
+    onImageCaptured: ((Bitmap) -> Unit)? = null,
+    onSelectImage: (() -> Unit)? = null,
+    onTorchToggle: ((Boolean) -> Unit)? = null,
+    showGuidingRectangle: Boolean = true,
     topContentPadding: Dp = 4.dp,
-    onImageRecognized: ((ImageModel) -> Unit)? = null,
-    onProductClicked: ((ImageModel, ProductInCampaignDto) -> Unit)? = null,
-    bottomContentPadding: Dp = 0.dp
+    onIRCodeRecognized: ((ImageModelShared) -> Boolean)? = null,
+    onImageNotRecognized: ((Bitmap) -> Unit)? = null,
+    onResultLinkTapped: ((IRResultLinkTapInfo) -> Boolean)? = null,
+    onImageTapForFullDetails: ((ImageModel) -> Unit)? = null,
+    bottomContentPadding: Dp = 0.dp,
+    onSnapshotSearchingChanged: ((Boolean) -> Unit)? = null,
+    enableCameraRoll: Boolean = true,
+    expandedCloseButtonPlacement: ExpandedCloseButtonPlacement = ExpandedCloseButtonPlacement.topRight,
+    skipNotificationCards: Boolean = false,
+    suppressNotFoundDialog: Boolean = false,
+    allowLandscape: Boolean = false,
+    backButtonStyle: IRCameraBackButtonStyle = IRCameraBackButtonStyle.none,
+    onBackButtonTapped: (() -> Unit)? = null,
+    gazeBoundingMode: Boolean? = null,
+    onFrameQualityChanged: ((IRFrameQuality) -> Unit)? = null,
+    onCameraError: ((IRCameraError) -> Unit)? = null,
+    showCaptureButton: Boolean? = null,
+    snapshotCapture: IRSnapshotCapturePolicy = IRSnapshotCapturePolicy.fromLens,
+    autoLaunchScanToSite: IRAutoLaunchScanToSitePolicy = IRAutoLaunchScanToSitePolicy.fromLens,
+    previewCard: (@Composable (ImageModelShared) -> Unit)? = null,
+    detailCard: (@Composable (ImageModelShared) -> Unit)? = null,
 )
 ```
 
-Types in the signature: [`IREngine`](irkit-api.md), [`ImageModelShared`](../models/imagemodel-shared.md) via `toShared()`, [`ProductInCampaignDto`](../models/product-model.md#2-when-the-user-taps-a-product--productincampaigndto).
+Pass parameters by name: new optional parameters may be added in any position.
 
 ## Related Types
 
-- [`IREngine`](irkit-api.md) — required engine
-- `ImageModel` — callback payload; convert with `toShared()`
-- [`ImageModelShared`](../models/imagemodel-shared.md) — stable client model
-- [`ProductInCampaignDto`](../models/product-model.md#2-when-the-user-taps-a-product--productincampaigndto) / [`ProductLinkShared`](../models/product-model.md#1-on-a-match--productlinkshared) — products
+- [`IREngine`](irkit-api.md#irengine): required engine
+- [`ImageModelShared`](../models/imagemodel-shared.md): the match
+- `IRResultLinkTapInfo` (`com.irdb.irkitui`): a link or product tap; see [Link Taps](../tap2scan/tap2scanlens-api.md#link-taps)
+- `IRFrameQuality`, `IRQualityHint`, `IRCameraError` (`com.irdb.irkit`): see [Camera Controls and Feedback](../integration/camera-controls.md)
+- `IRSnapshotCapturePolicy`, `IRAutoLaunchScanToSitePolicy`, `IRCameraBackButtonStyle`, `ExpandedCloseButtonPlacement` (`com.irdb.irkitui.configuration`)
+- `ImageModel`: the opaque match type of `onImageTapForFullDetails`; convert with `toShared()`
+- [`ProductLinkShared`](../models/product-model.md#on-a-match--productlinkshared): products on a match

@@ -1,7 +1,7 @@
 ---
 title: "Sample Walkthrough"
 description: "The offline-capable reference app, step by step"
-order: 20
+order: 22
 ---
 
 Working reference code lives in the offline-capable sample app. Use it as a copy-from host: Java/XML shell, sync button, and Kotlin `IRKitLensActivity`.
@@ -11,6 +11,7 @@ Working reference code lives in the offline-capable sample app. Use it as a copy
 | Part               | Where                                                                                       |
 | ------------------ | ------------------------------------------------------------------------------------------- |
 | Initialize IRKit   | `MainActivity.java` — `ensureIrkitInitialized()` calls `IRKit.initialize(...)`              |
+| Turn offline on    | Right after initialize: `IRKit.Companion.setOfflineEngineEnabled(true)`                     |
 | Sync offline data  | `MainActivity.java` — `onSyncClicked()` calls `prepopulateOfflineData(...)`                 |
 | Handle sync result | `MainActivity.java` — `formatOfflineSyncResult()` covers all four `OfflineSyncResult` cases |
 | Open the lens      | `IRKitLensActivity.kt` — hosts the `IRKitLens` composable                                   |
@@ -18,7 +19,7 @@ Working reference code lives in the offline-capable sample app. Use it as a copy
 ## What the Sample Demonstrates
 
 1. Permissions and subscription key checks before any IRKit call.
-2. Lazy initialize shared by both Sync and Open Lens actions.
+2. Lazy initialize shared by both Sync and Open Lens actions, followed by turning offline on.
 3. A Sync control that uses `force = true` so testers always trigger a refresh.
 4. Toast / status messaging for each `OfflineSyncResult`.
 5. Standard lens hosting after prep is done.
@@ -30,15 +31,19 @@ Working reference code lives in the offline-capable sample app. Use it as a copy
 ```java
 private static String formatOfflineSyncResult(OfflineSyncResult result) {
     if (result instanceof OfflineSyncResult.Success) {
-        return "Synced — " + ((OfflineSyncResult.Success) result).getSummary();
+        OfflineSyncResult.Success success = (OfflineSyncResult.Success) result;
+        return "Synced — " + success.getSummary()
+                + " (" + success.getStats().getTotalLocalRecords() + " on device)";
     }
     if (result instanceof OfflineSyncResult.Skipped) {
         return "Skipped — catalog fresh ("
                 + ((OfflineSyncResult.Skipped) result).getMinutesSinceLastSync() + "m ago)";
     }
     if (result instanceof OfflineSyncResult.NotAvailable) {
-        return "Offline mode not available for this client";
+        return "Offline not available: " + IRKit.Companion.getOfflineEngineStatus().getValue();
     }
     return "Failed — " + ((OfflineSyncResult.Failed) result).getMessage();
 }
 ```
+
+> **Caution:** Offline recognition is off until your app turns it on. An app that only calls `prepopulateOfflineData`, as integrations before this release did, gets `NotAvailable` from every sync. Add `IRKit.Companion.setOfflineEngineEnabled(true)` after `initialize`.
