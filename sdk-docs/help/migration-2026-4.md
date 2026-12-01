@@ -13,7 +13,17 @@ order: 24
 | Kotlin      | any               | **2.3 or newer**      |
 | compileSdk  | any               | **35 or newer**       |
 
-The AARs are built with Kotlin 2.4.21 and depend on `kotlin-stdlib` 2.4.21 (was 2.0.0). An older Kotlin compiler fails with an incompatible-metadata error; an older `compileSdk` fails the AAR metadata check. Update the Kotlin Gradle plugin and the Compose compiler plugin together. See [App Dependencies](../getting-started/dependencies.md#kotlin-and-compose-compiler).
+The AARs are built with Kotlin 2.4.21 and depend on `kotlin-stdlib` 2.4.21 (was 2.0.0). An older Kotlin compiler fails with an incompatible-metadata error ("The binary version of its metadata is 2.4.0, expected version is 2.2.0"); an older `compileSdk` fails the AAR metadata check. Update the Kotlin Gradle plugin and the Compose compiler plugin together.
+
+Kotlin 2.3 no longer accepts `android { kotlinOptions { jvmTarget = "17" } }`. Move it to the `compilerOptions` DSL:
+
+```kotlin
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+``` See [App Dependencies](../getting-started/dependencies.md#kotlin-and-compose-compiler).
 
 ## 2. Initialization: IRKitConfiguration
 
