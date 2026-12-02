@@ -330,13 +330,14 @@ static var lastRecognizedIRCode: ImageModel? { get }
 
 #### Discussion
 
-[`IRCameraView`](ircameraview.md) (Live+ matches, capture-button shots and camera-roll picks) and [`IRTapToScanView`](irtaptoscanview.md) set it. It is `nil` before the first match, and it goes back to `nil` when:
+[`IRCameraView`](ircameraview.md) (Live+ matches and capture-button shots) and [`IRTapToScanView`](irtaptoscanview.md) set it. It is `nil` before the first match, and it goes back to `nil` when:
 
 - a live match leaves the view (the IRCODE has not been seen for a few seconds),
-- a capture-button shot, a camera-roll pick or a tap-to-scan finds no IRCODE,
+- the user closes IRKit’s result card for a capture-button shot, or the tap-to-scan result (or the host sets `isActive` to `false` while it shows),
+- a capture-button shot or a tap-to-scan finds no IRCODE,
 - you call [`clearLastRecognizedIRCode()`](irvision.md#clearlastrecognizedircode).
 
-It reports every recognition, including one whose built-in result UI the host suppressed from `onIRCodeRecognized`. Direct calls such as [`identifyImage(_:recordsScan:)`](irvision.md#identifyimage_recordsscan) do not set it: their caller already has the result.
+It reports every recognition, including one whose built-in result UI the host suppressed from `onIRCodeRecognized`. Such a value stays after the host’s own result UI closes, since IRKit cannot see it: call [`clearLastRecognizedIRCode()`](irvision.md#clearlastrecognizedircode) then. Direct calls such as [`identifyImage(_:recordsScan:)`](irvision.md#identifyimage_recordsscan) do not set it: their caller already has the result.
 
 To be told when it changes, iterate [`lastRecognizedIRCodeStream`](irvision.md#lastrecognizedircodestream).
 
@@ -350,7 +351,7 @@ static var lastRecognizedIRCodeStream: AsyncStream<ImageModel?> { get }
 
 #### Discussion
 
-Each access returns a new, independent stream, so any number of observers can listen at once. A value is delivered only when the recognized IRCODE changes: the same IRCODE staying in view is not repeated. A slow consumer receives the newest value, never a backlog. The stream never finishes on its own; stop it by cancelling the task that iterates it.
+Each access returns a new, independent stream, so any number of observers can listen at once. A value is delivered only when the recognized IRCODE changes: the same IRCODE staying in view is not repeated, but scanning it again after its result closed (which delivers `nil`) is. A slow consumer receives the newest value, never a backlog. The stream never finishes on its own; stop it by cancelling the task that iterates it.
 
 ```swift
 // SwiftUI: the task is cancelled when the view goes away.

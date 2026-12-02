@@ -16,7 +16,7 @@ Usage Example:
 ```swift
 IRCameraView()
     .showGuidingRectangle(true)
-    .enableFlashlight(true)
+    .showCaptureButton()
     .onIRCodeRecognized { imageModel in
         print("Found image: \(imageModel.title ?? imageModel.previewTitle)")
         return false
@@ -95,7 +95,7 @@ A modified IRCameraView.
 
 ### enableCameraRoll(_:)
 
-Enables access to the camera roll for picking existing images.
+Meant to show a button for picking a photo from the camera roll.
 
 ```swift
 @MainActor func enableCameraRoll(_ enable: Bool = false) -> IRCameraView
@@ -103,11 +103,15 @@ Enables access to the camera roll for picking existing images.
 
 **Parameters**
 
-- `enable`: Whether to enable camera roll access. Defaults to false.
+- `enable`: Whether to show the camera-roll button. Defaults to false.
 
 #### Return Value
 
 A modified IRCameraView.
+
+#### Discussion
+
+Currently has no effect: the Live+ camera shows no camera-roll button, so the user cannot pick a photo whatever you pass. The modifier is kept so existing code still compiles.
 
 ### enableDebugOptions(_:)
 
@@ -127,7 +131,7 @@ A modified IRCameraView.
 
 ### enableFlashlight(_:)
 
-Enables flashlight (torch) control for low‑light conditions.
+Meant to show a flashlight (torch) button for low-light conditions.
 
 ```swift
 @MainActor func enableFlashlight(_ enable: Bool = false) -> IRCameraView
@@ -135,11 +139,15 @@ Enables flashlight (torch) control for low‑light conditions.
 
 **Parameters**
 
-- `enable`: Whether to enable flashlight control. Defaults to false.
+- `enable`: Whether to show the flashlight button. Defaults to false.
 
 #### Return Value
 
 A modified IRCameraView.
+
+#### Discussion
+
+Currently has no effect: the Live+ camera shows no flashlight button, whatever you pass. The modifier is kept so existing code still compiles.
 
 ### gazeBoundingMode(_:)
 
@@ -227,11 +235,11 @@ A modified IRCameraView.
 
 #### Discussion
 
-The closure receives the query image: the photo IRKit searched with, turned upright. That is the shutter capture (the gaze crop in Gaze Bounding Mode) or the photo picked from the camera roll.
+The closure receives the query image: the photo IRKit searched with, turned upright. That is the shutter capture, or the gaze crop in Gaze Bounding Mode.
 
 When it fires:
 
-- Once after each capture from the capture button (see [`showCaptureButton(_:)`](ircameraview.md#showcapturebutton_) and [`snapshotCapture(_:)`](ircameraview.md#snapshotcapture_)) or from the camera roll (see [`enableCameraRoll(_:)`](ircameraview.md#enablecameraroll_)) whose search finds no IRCODE, online or offline.
+- Once after each capture from the capture button (see [`showCaptureButton(_:)`](ircameraview.md#showcapturebutton_) and [`snapshotCapture(_:)`](ircameraview.md#snapshotcapture_)) whose search finds no IRCODE, online or offline.
 - Never for Live+ frames. The live scan looks at several frames a second and most of them match nothing, so a live miss is not an event.
 - Not when the user cancels the search.
 
