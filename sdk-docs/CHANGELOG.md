@@ -19,6 +19,7 @@ Feature parity with IRKit for Android: tap-to-scan gains a built-in scan button,
 
 ### Fixed
 
+- Fixed an issue where cancelling a tap-to-scan and starting another scan right away could end the new scan with a "No IRCODE found" result, or report the cancelled scan's match.
 - Fixed an issue where art cards were shown as general result cards when the service returned their card type in lower case.
 - Fixed an issue where analytics events reported `libraryVersion` 26.17.0 regardless of the IRKit release in use.
 

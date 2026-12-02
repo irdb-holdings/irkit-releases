@@ -128,7 +128,7 @@ On every burst attempt IRKit reads `playbackPosition` on the main thread and dec
 )
 ```
 
-Without `fallbackFrame`, an attempt that cannot be decoded is skipped, and a scan that gets no first frame ends with `isActive` back to `false`, as it does when `captureFrame` returns `nil`.
+The scanning animation and its cancel button show as soon as the scan is requested, while the first frame decodes. Each decode, loading the media's tracks included, may take at most one second; a slower one counts as failed, so a slow server or a stalled download cannot hold up the burst. Without `fallbackFrame`, an attempt that cannot be decoded is skipped, and a scan that gets no first frame within two seconds ends with `isActive` back to `false`, as it does when `captureFrame` returns `nil`.
 
 Choose the form that fits your player:
 
@@ -222,7 +222,7 @@ The overlay never touches your player — IRKit does **not** pause, freeze, or r
 )
 ```
 
-To follow matches from outside the player screen, observe [`IRVision.lastRecognizedIRCodeStream`](../reference/irvision.md#lastrecognizedircodestream); tap-to-scan matches feed it, and a scan that finds nothing resets it to `nil`. See [Observing matches app-wide](camera-view.md#observing-matches-app-wide).
+To follow matches from outside the player screen, observe [`IRVision.lastRecognizedIRCodeStream`](../reference/irvision.md#lastrecognizedircodestream); tap-to-scan matches feed it, and it goes back to `nil` when the viewer closes the result or a scan finds nothing, so scanning the same picture again is reported again. See [Observing matches app-wide](camera-view.md#observing-matches-app-wide).
 
 ## Intercepting Result Links
 
@@ -264,7 +264,7 @@ The viewer dismisses the result without any close button:
 - **Swipe** — in portrait, the card’s own swipe-down gesture; in landscape, a left-to-right swipe slides the panel off the trailing edge.
 - **Tap the backdrop** — tapping the dimmed area behind the card dismisses it.
 
-During the **scanning** phase a small cancel (✕) button is shown in the top corner so the viewer can back out before a result appears. A **no-match** hint dismisses itself after a couple of seconds (or on tap). In every case the SDK flips `isActive` back to `false` when the experience ends.
+During the **scanning** phase a small cancel (✕) button is shown in the top corner so the viewer can back out before a result appears. A cancelled scan reports nothing, even if its search finishes afterwards: no result, no `onScanFinished`, no analytics, and no change to `IRVision.lastRecognizedIRCode`. A **no-match** hint dismisses itself after a couple of seconds (or on tap). In every case the SDK flips `isActive` back to `false` when the experience ends.
 
 ## Using the View Directly
 
