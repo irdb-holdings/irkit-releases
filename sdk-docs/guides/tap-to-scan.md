@@ -128,7 +128,9 @@ On every burst attempt IRKit reads `playbackPosition` on the main thread and dec
 )
 ```
 
-The scanning animation and its cancel button show as soon as the scan is requested, while the first frame decodes. Each decode, loading the media's tracks included, may take at most one second; a slower one counts as failed, so a slow server or a stalled download cannot hold up the burst. Without `fallbackFrame`, an attempt that cannot be decoded is skipped, and a scan that gets no first frame within two seconds ends with `isActive` back to `false`, as it does when `captureFrame` returns `nil`.
+The scanning animation and its cancel button show as soon as the scan is requested, while the first frame decodes. Each attempt waits at most three seconds for its frame, loading the media included; a slower one counts as failed, so a slow server or a stalled download cannot hold up the burst. Without `fallbackFrame`, an attempt that cannot be decoded is skipped, and a scan that gets no first frame within three seconds ends with `isActive` back to `false`, as it does when `captureFrame` returns `nil`.
+
+IRKit loads the media once per URL and keeps it while the overlay is on screen. If the first scan of a slow remote file gives up before the media has loaded, the load carries on and the next scan uses it. A load that fails, for example on a network error, is tried again by the next attempt. In our tests a progressive MP4 on a CDN loaded and decoded its first frame in about a second, and seeking far into a long file on a slow server took up to about two and a half seconds.
 
 Choose the form that fits your player:
 

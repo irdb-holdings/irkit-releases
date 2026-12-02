@@ -65,7 +65,7 @@ Creates a tap-to-scan overlay that captures its frames itself, from the media th
 - `subscriptionKey`: Optional lens/subscription key to activate for this scan (per-content lenses). When `nil`, the host’s current IRVision configuration is used.
 - `mediaURL`: The URL the host’s player is playing. It must be the same media as on screen, or the scan looks at the wrong pictures.
 - `playbackPosition`: The player’s current position in seconds, such as `player.currentTime().seconds`. Called on the main thread at the start of every attempt.
-- `fallbackFrame`: Returns the player’s current frame when the frame at the position cannot be decoded from `mediaURL` (live HLS, a position past the end, or a decode that takes longer than a second); `nil` from it skips that attempt. When `nil` (the default), such an attempt is skipped.
+- `fallbackFrame`: Returns the player’s current frame when the frame at the position cannot be decoded from `mediaURL` (live HLS, a position past the end, or a decode that takes longer than three seconds); `nil` from it skips that attempt. When `nil` (the default), such an attempt is skipped.
 - `onResultLinkTapped`: Optional host interception of result-card links. Returning `true` skips the SDK’s default navigation.
 - `onWillPresentExternalContent`: Called before external web content is shown (host should pause its player).
 - `onDidDismissExternalContent`: Called after external web content is dismissed (host should resume its player).
@@ -79,7 +79,7 @@ Creates a tap-to-scan overlay that captures its frames itself, from the media th
 
 For every attempt of [`tapToScan`](irburstschedule.md#taptoscan), IRKit reads `playbackPosition` and decodes the frame at that time from `mediaURL` with `AVAssetImageGenerator`, so the host’s player keeps playing and later attempts see later frames. The decoded frame is the video alone, without the host’s player controls or anything else drawn over it.
 
-`AVAssetImageGenerator` decodes local files and progressive downloads (`.mp4`, `.mov`, `.m4v`, over `file:` or HTTP(S)). It cannot decode HTTP Live Streaming (`.m3u8`): for those, every attempt uses `fallbackFrame`, so a host that also plays live streams passes one, typically the same closure it would give `captureFrame` on the other initializer. The scanning animation and its cancel button show as soon as the scan is requested, while the first frame decodes. Without a frame for the first attempt within two seconds the scan is abandoned and `isActive` goes back to `false`.
+`AVAssetImageGenerator` decodes local files and progressive downloads (`.mp4`, `.mov`, `.m4v`, over `file:` or HTTP(S)). It cannot decode HTTP Live Streaming (`.m3u8`): for those, every attempt uses `fallbackFrame`, so a host that also plays live streams passes one, typically the same closure it would give `captureFrame` on the other initializer. The scanning animation and its cancel button show as soon as the scan is requested, while the first frame decodes. An attempt that gets no frame within three seconds (loading the media included) uses `fallbackFrame` or is skipped, and without a frame for the first attempt within three seconds the scan is abandoned and `isActive` goes back to `false`. IRKit loads the media once and keeps it for the next scans: if the first scan of a slow remote file gives up, the load goes on and a later scan uses it, and a load that fails (a network error) is tried again by the next attempt.
 
 ```swift
 IRTapToScanView(
