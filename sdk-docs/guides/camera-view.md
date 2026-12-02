@@ -226,7 +226,7 @@ This is the best callback when you want to route to your own detail screen inste
 
 ### No Match
 
-Use [`onIRCodeNotRecognized(_:)`](../reference/ircameraview.md#onircodenotrecognized_) to find out when a capture finds nothing. It fires once after a capture-button shot or a camera-roll pick whose search, online or offline, finds no IRCODE, and receives the query image IRKit searched with: the photo turned upright, or the gaze crop in [Gaze Bounding Mode](camera-view.md#gaze-bounding-mode).
+Use [`onIRCodeNotRecognized(_:)`](../reference/ircameraview.md#onircodenotrecognized_) to find out when a capture finds nothing. It fires once after a capture-button shot whose search, online or offline, finds no IRCODE, and receives the query image IRKit searched with: the photo turned upright, or the gaze crop in [Gaze Bounding Mode](camera-view.md#gaze-bounding-mode).
 
 It never fires for Live+ frames: the live scan looks at several frames a second and most of them match nothing, so a live miss is not an event. It does not fire when the user cancels the search either.
 
@@ -264,11 +264,11 @@ struct MatchBadge: View {
 }
 ```
 
-`IRCameraView` sets the value for Live+ matches, capture-button shots and camera-roll picks, and [`IRTapToScanView`](../reference/irtaptoscanview.md) sets it for tap-to-scan matches, including matches whose built-in UI you suppressed from `onIRCodeRecognized`. Direct calls such as [`identifyImage(_:recordsScan:)`](../reference/irvision.md#identifyimage_recordsscan) do not set it. It goes back to `nil` when:
+`IRCameraView` sets the value for Live+ matches and capture-button shots, and [`IRTapToScanView`](../reference/irtaptoscanview.md) sets it for tap-to-scan matches, including matches whose built-in UI you suppressed from `onIRCodeRecognized`. Direct calls such as [`identifyImage(_:recordsScan:)`](../reference/irvision.md#identifyimage_recordsscan) do not set it. It goes back to `nil` when:
 
 - a live match leaves the view (the IRCODE has not been seen for a few seconds),
 - the user closes IRKit's result card for a capture-button shot, or the tap-to-scan result (or you set `isActive` to `false` while it shows),
-- a capture-button shot, a camera-roll pick or a tap-to-scan finds no IRCODE, or
+- a capture-button shot or a tap-to-scan finds no IRCODE, or
 - you call [`IRVision.clearLastRecognizedIRCode()`](../reference/irvision.md#clearlastrecognizedircode), for example after dismissing your own result screen, so the next recognition of the same IRCODE is reported again.
 
 A match whose built-in result UI you suppressed from `onIRCodeRecognized` stays after your own result screen closes, since IRKit cannot see it close: call `clearLastRecognizedIRCode()` there.
@@ -417,5 +417,4 @@ IRCameraView()
 ## Other Modifiers
 
 - [`gazeBoundingMode(_:)`](../reference/ircameraview.md#gazeboundingmode_)
-- [`enableCameraRoll(_:)`](../reference/ircameraview.md#enablecameraroll_)
-- [`enableFlashlight(_:)`](../reference/ircameraview.md#enableflashlight_)
+- [`enableCameraRoll(_:)`](../reference/ircameraview.md#enablecameraroll_) and [`enableFlashlight(_:)`](../reference/ircameraview.md#enableflashlight_) currently have no effect: the Live+ camera shows no camera-roll or flashlight button. They remain so existing code compiles. To recognize a photo the user picks, present your own picker and pass the image to [`identifyImage(_:recordsScan:)`](../reference/irvision.md#identifyimage_recordsscan) (see [Recognizing still images](static-image-recognition.md)).
