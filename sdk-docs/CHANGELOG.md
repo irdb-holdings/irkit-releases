@@ -13,7 +13,7 @@ This release brings the Android SDK in line with iOS and breaks source compatibi
 - The compile-time client configurations (`ClientConfigBase`, `ClientConfig`, `LibraryClient`, `IrcodeConfig`, `KslConfig`, `LiveNationConfig`, `Tap2ScanConfig`, `ScanToSiteConfig`, `BuildConfig.LIBRARY_CLIENT`, `-PirkitClient`) are removed; their options are `IRKitConfiguration` values and `IRKitLens` parameters.
 - `IRKitLens(onIRCodeRecognized: (ImageModelShared) -> Boolean)` replaces `onImageRecognized`; it fires in every mode, once per IRCODE per match cycle, and returning `true` hides IRKit's result UI for that match. `IRKitLens(onResultLinkTapped)` replaces `onProductClicked` (product taps arrive with `kind == PRODUCT`). `analyticsCompanyName` and `analyticsAppName` are removed.
 - `Tap2ScanLinkTapInfo` is renamed `com.irdb.irkitui.IRResultLinkTapInfo` and shared with `IRKitLens`; `Tap2ScanLinkKind` / `Tap2ScanLinkSource` become `IRResultLinkTapInfo.Kind` / `Source`, `imageId` becomes `imageID`, and the factory functions are no longer public. `Source` has a new value, `SIMILAR_PRODUCT`.
-- `IRKitLens(showModeSelector)`, the Live / Snapshot selector, `ModeSelectorView` and `CameraMode` are removed. The lens scans live; add a shutter with `showCaptureButton = true`. The Snapshot bottom bar and its gallery button go with it: to search a photo the user picks, call `IRKit.identifyImage(bitmap)`.
+- `IRKitLens(showModeSelector)`, the Live / Snapshot selector, `ModeSelectorView` and `CameraMode` are removed. The lens scans live; add a shutter with `showCaptureButton = true`. The Snapshot bottom bar, with its gallery and torch buttons, goes with it: to search a photo the user picks, call `IRKit.identifyImage(bitmap)`. See [Known Issues](#known-issues).
 - `BurstSchedule(offsetsMs: List<Int>, deadline: Double)`, with the deadline in seconds, replaces `BurstSchedule(attemptOffsetsMs, deadlineMs)`.
 - The public API is limited to what these docs describe. Theming, the UI composables, `BackendService` and the DTOs (`ProductInCampaignDto` and others), `IREngine`'s methods, `IRKit.processRawImage` / `getSimilarImages` / `getProducts`, `AnalyticsClient`, `IRKITLog` and the rest of `irkit-logging` are no longer public; `ImageModel` is an opaque type (use `ImageModelShared`). IRCODE-app features (creation, saving, accounts) are removed from `IRKit` and `IRKitLens`. The consumer ProGuard rules keep only what IRKit reaches by name. The [Migration Guide](help/migration-2026-4.md#6-apis-that-are-no-longer-public) lists replacements.
 - Offline recognition is off until the app turns it on with `IRKit.offlineEngineEnabled = true`; `prepopulateOfflineData` returns `NotAvailable` while it is off, and an aborted sync is `Failed`.
@@ -26,7 +26,8 @@ This release brings the Android SDK in line with iOS and breaks source compatibi
 - [Headless recognition](integration/headless-recognition.md): `IRKit.identifyImage(bitmap, recordsScan)`, burst `identifyImage(schedule, framing, firstFrame, recordsScan) { captureFrame }` with `BurstSchedule.single`, and `IRKit.fetchIRCode(imageId)`, all returning `ImageModelShared`.
 - [Custom result cards](integration/result-handling.md#custom-result-cards): `IRKitLens(previewCard, detailCard)`, and `IRResultCardPreview` to draw IRKit's result card outside the lens.
 - [Camera controls and feedback](integration/camera-controls.md) on `IRKitLens`: `showCaptureButton` and `snapshotCapture`, `autoLaunchScanToSite`, `backButtonStyle` and `onBackButtonTapped`, `gazeBoundingMode` with `IRKit.setGazeBoundingMode` / `setGazePoint`, `onFrameQualityChanged` (`IRFrameQuality`, `IRQualityHint`) and `onCameraError` (`IRCameraError`).
-- `IRKitLens(enableCameraRoll, expandedCloseButtonPlacement, skipNotificationCards, suppressNotFoundDialog, allowLandscape)`.
+- `IRKitLens(expandedCloseButtonPlacement, skipNotificationCards, suppressNotFoundDialog, allowLandscape)`.
+- `IRKitLens(enableCameraRoll)`, under its iOS name. It has no effect yet: see [Known Issues](#known-issues).
 - Result cards list **Similar models** for retail product IRCODEs; a tap reaches `onResultLinkTapped` with `source == SIMILAR_PRODUCT` and opens externally.
 - [Analytics for your app](integration/analytics.md): `AnalyticsService.setHostContext`, `AnalyticsService.trackEvent(AnalyticsEvent)`, `IRKit.identifyUser`, `IRKit.setDeviceID`.
 - [Offline controls](offline/offline-api.md): `offlineEngineEnabled` / `setOfflineEngineEnabled`, `offlineEngineStatus`, `isOfflineEngineAvailable`, `isOfflineRecognitionAvailable()`, `offlineSyncState`, `clearOfflineCache()`, `recognizeOffline(bitmap)`, `offlineResyncWindowMinutes`, sync progress (`IROfflineSyncProgress`) and sync statistics (`IROfflineSyncStats`).
@@ -49,6 +50,10 @@ This release brings the Android SDK in line with iOS and breaks source compatibi
 - `ImageModel.getLinkArray()` no longer throws `ClassCastException` when the image has a link.
 - Custom fields on result cards no longer show as a raw data map, and the compact card no longer flashes its thumbnail when the same image is recognized again.
 - Analytics events are no longer lost when the server rejects a batch, and one repeated event can no longer stall delivery.
+
+### Known Issues
+
+- The Live+ lens shows no gallery button and no torch button, so `IRKitLens(enableCameraRoll)`, `onSelectImage` and `onTorchToggle` have no effect (`enableCameraRoll` has none on iOS either). To search a photo the user picks, open the picker yourself and call [`IRKit.identifyImage(bitmap)`](integration/headless-recognition.md).
 
 ## [2026.3.082020261126] - 2026-08-20
 

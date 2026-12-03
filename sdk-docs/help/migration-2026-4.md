@@ -101,7 +101,7 @@ IRKitLens(
 
 What changed in behavior:
 
-- `onIRCodeRecognized` fires in every mode (live scanning included, not only captures and gallery picks), once per IRCODE per match cycle, after the details load. Returning `false` keeps IRKit's result card; `true` hides all of IRKit's result UI for that match.
+- `onIRCodeRecognized` fires in every mode (live scanning included, not only captures), once per IRCODE per match cycle, after the details load. Returning `false` keeps IRKit's result card; `true` hides all of IRKit's result UI for that match.
 - `onResultLinkTapped` sees every link and product tap, not only products. Return `false` for taps you don't handle, or links stop opening.
 - A product tap gives `info.title` and `info.url`; with `true` returned IRKit does not open it.
 
@@ -167,7 +167,7 @@ The consumer ProGuard rules now keep only what IRKit reaches by name, not whole 
 - **Art cards are off by default.** An art-card match is no result unless `IRKitConfiguration(showsArtCards = true)`.
 - **No offline banner.** `IRKitLens` no longer shows "No internet connection"; offline, the lens stays clean and keeps running. Show your own from `ConnectivityMonitor.isOnline` if you want one. The yellow "requires good internet service" pill is gone too.
 - **Result card links open in the in-app browser** (Chrome Custom Tabs), except links marked Open in Browser and non-web links. The match bar opens the Open-in-Browser link. Handle `onResultLinkTapped` to open links yourself.
-- **No gallery button.** It belonged to the Snapshot mode's bottom bar, which is gone with the mode selector (section 5); `enableCameraRoll` has no visible effect in Live+, as on iOS. To search a photo the user picks, open the picker yourself and call [`IRKit.identifyImage(bitmap)`](../integration/headless-recognition.md).
+- **No gallery or torch button.** Both belonged to the Snapshot mode's bottom bar, which is gone with the mode selector (section 5), so `enableCameraRoll`, `onSelectImage` and `onTorchToggle` have no effect in Live+ (`enableCameraRoll` has none on iOS either; a [known issue](../CHANGELOG.md#known-issues)). To search a photo the user picks, open the picker yourself and call [`IRKit.identifyImage(bitmap)`](../integration/headless-recognition.md).
 - **Similar models** can appear on expanded result cards for retail product IRCODEs.
 - **String resources are prefixed `irkit_`.** If you overrode IRKit strings: `close` → `irkit_close`, `ircode_not_found_title` → `irkit_ircode_not_found_title`, `create_ircode_*` → `irkit_create_ircode_*`, `lens_offline_*` → `irkit_lens_offline_*`. Every IRKit string can now be translated with `values-<lang>/strings.xml`.
 - **Binary change** to the `ImageModelShared` constructor and `copy` (new fields). Do not construct `ImageModelShared` yourself.

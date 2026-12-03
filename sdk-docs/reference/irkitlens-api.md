@@ -45,6 +45,8 @@ fun IRKitLens(
 
 Pass parameters by name: new optional parameters may be added in any position.
 
+> **Note:** `enableCameraRoll`, `onSelectImage` and `onTorchToggle` have no effect today: the Live+ lens shows no gallery or torch button. See [Known Issues](../CHANGELOG.md#known-issues).
+
 ## Related Types
 
 - [`IREngine`](irkit-api.md#irengine): required engine

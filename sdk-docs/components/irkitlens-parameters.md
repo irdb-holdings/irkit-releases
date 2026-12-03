@@ -45,7 +45,7 @@ The policy and style types are in `com.irdb.irkitui.configuration`.
 | -------------------- | ----------------------------------------------- | ------- | ----------- |
 | `onIRCodeRecognized` | `((ImageModelShared) -> Boolean)?`              | `null`  | A match, once its details load. Return `true` to hide IRKit's result UI for it. See [Result Handling](../integration/result-handling.md). iOS `onIRCodeRecognized` |
 | `onResultLinkTapped` | `((IRResultLinkTapInfo) -> Boolean)?`           | `null`  | A link or product tap on a result card, before IRKit opens it. Return `true` when you handled it. iOS `onResultLinkTapped` |
-| `onImageNotRecognized` | `((Bitmap) -> Unit)?`                         | `null`  | A captured or picked image matched nothing |
+| `onImageNotRecognized` | `((Bitmap) -> Unit)?`                         | `null`  | A captured image matched nothing |
 | `onImageTapForFullDetails` | `((ImageModel) -> Unit)?`                   | `null`  | The user asked for the full details of a match; convert with `toShared()` |
 | `previewCard`        | `(@Composable (ImageModelShared) -> Unit)?`     | `null`  | Your content for the collapsed result card. iOS `previewCard` |
 | `detailCard`         | `(@Composable (ImageModelShared) -> Unit)?`     | `null`  | Your content for the expanded result card. iOS `detailCard` |
@@ -58,6 +58,6 @@ The policy and style types are in `com.irdb.irkitui.configuration`.
 | `onCameraError`              | `((IRCameraError) -> Unit)?`      | `null`  | The camera cannot run. See [Camera Errors](../integration/camera-controls.md#camera-errors). iOS `onCameraError` |
 | `onBackButtonTapped`         | `(() -> Unit)?`                   | `null`  | Back button tapped (instead of a back event to your Activity). While set, the system back gesture calls it too. iOS `onBackButtonTapped` |
 | `onImageCaptured`            | `((Bitmap) -> Unit)?`             | `null`  | A photo was captured with the shutter |
-| `onSelectImage`              | `(() -> Unit)?`                   | `null`  | Replace the built-in gallery picker |
-| `onTorchToggle`              | `((Boolean) -> Unit)?`            | `null`  | The torch was switched on or off |
+| `onSelectImage`              | `(() -> Unit)?`                   | `null`  | The capture bar's gallery button, to replace the built-in picker. The Live+ lens shows no gallery button, so today it is never called |
+| `onTorchToggle`              | `((Boolean) -> Unit)?`            | `null`  | The torch button was switched on or off. The Live+ lens shows no torch button, so today it is never called |
 | `onSnapshotSearchingChanged` | `((Boolean) -> Unit)?`            | `null`  | A capture started (`true`) or finished (`false`) searching, so you can hide your own chrome meanwhile |
