@@ -2,9 +2,15 @@
 
 Releases of the IRKit Android libraries, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [2026.4.x] - Unreleased
+## [26.24.0] - 2026-12-03
 
-This release brings the Android SDK in line with iOS and breaks source compatibility. Read the [Migration Guide](help/migration-2026-4.md) before upgrading.
+This release brings the Android SDK in line with iOS and breaks source compatibility. Read the [Migration Guide](help/migration-26-24-0.md) before upgrading.
+
+**Version number:** IRKit Android now uses the same version number as IRKit iOS. `26.24.0` is the release after `2026.3.082020261126`, even though Gradle, Maven and other build tools order it as lower, so update the version by hand this once:
+
+- Move all four artifacts (`irkit-library`, `irkit-ui`, `irkit-analytics`, `irkit-logging`) to `26.24.0` together. Gradle's conflict resolution picks `2026.3.082020261126` for any IRKit artifact that is still requested at 2026.3, directly or through another library.
+- Dependabot and Renovate will not offer `26.24.0`, and may offer `2026.3.082020261126` as an upgrade. Ignore that update.
+- Dynamic versions such as `2026.+` or `+` keep resolving to 2026.3. Pin `26.24.0`.
 
 ### Breaking
 
@@ -15,7 +21,7 @@ This release brings the Android SDK in line with iOS and breaks source compatibi
 - `Tap2ScanLinkTapInfo` is renamed `com.irdb.irkitui.IRResultLinkTapInfo` and shared with `IRKitLens`; `Tap2ScanLinkKind` / `Tap2ScanLinkSource` become `IRResultLinkTapInfo.Kind` / `Source`, `imageId` becomes `imageID`, and the factory functions are no longer public. `Source` has a new value, `SIMILAR_PRODUCT`.
 - `IRKitLens(showModeSelector)`, the Live / Snapshot selector, `ModeSelectorView` and `CameraMode` are removed. The lens scans live; add a shutter with `showCaptureButton = true`. The Snapshot bottom bar, with its gallery and torch buttons, goes with it: to search a photo the user picks, call `IRKit.identifyImage(bitmap)`. See [Known Issues](#known-issues).
 - `BurstSchedule(offsetsMs: List<Int>, deadline: Double)`, with the deadline in seconds, replaces `BurstSchedule(attemptOffsetsMs, deadlineMs)`.
-- The public API is limited to what these docs describe. Theming, the UI composables, `BackendService` and the DTOs (`ProductInCampaignDto` and others), `IREngine`'s methods, `IRKit.processRawImage` / `getSimilarImages` / `getProducts`, `AnalyticsClient`, `IRKITLog` and the rest of `irkit-logging` are no longer public; `ImageModel` is an opaque type (use `ImageModelShared`). IRCODE-app features (creation, saving, accounts) are removed from `IRKit` and `IRKitLens`. The consumer ProGuard rules keep only what IRKit reaches by name. The [Migration Guide](help/migration-2026-4.md#6-apis-that-are-no-longer-public) lists replacements.
+- The public API is limited to what these docs describe. Theming, the UI composables, `BackendService` and the DTOs (`ProductInCampaignDto` and others), `IREngine`'s methods, `IRKit.processRawImage` / `getSimilarImages` / `getProducts`, `AnalyticsClient`, `IRKITLog` and the rest of `irkit-logging` are no longer public; `ImageModel` is an opaque type (use `ImageModelShared`). IRCODE-app features (creation, saving, accounts) are removed from `IRKit` and `IRKitLens`. The consumer ProGuard rules keep only what IRKit reaches by name. The [Migration Guide](help/migration-26-24-0.md#6-apis-that-are-no-longer-public) lists replacements.
 - Offline recognition is off until the app turns it on with `IRKit.offlineEngineEnabled = true`; `prepopulateOfflineData` returns `NotAvailable` while it is off, and an aborted sync is `Failed`.
 - Art-card matches are no result unless `IRKitConfiguration(showsArtCards = true)`.
 - IRKit-UI string resources are prefixed `irkit_` (`close` → `irkit_close`, `ircode_not_found_title` → `irkit_ircode_not_found_title`, `lens_offline_*` → `irkit_lens_offline_*`); `irkit-library`'s `error_*` messages keep their names.

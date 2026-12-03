@@ -1,10 +1,18 @@
 ---
-title: "Migration Guide: 2026.4"
-description: "Upgrade an app from IRKit Android 2026.3.082020261126 to 2026.4: configuration, callbacks, removed APIs and behavior changes"
+title: "Migration Guide: 26.24.0"
+description: "Upgrade an app from IRKit Android 2026.3.082020261126 to 26.24.0: configuration, callbacks, removed APIs and behavior changes"
 order: 24
 ---
 
-2026.4 is the first release since `2026.3.082020261126` (Aug 20, 2026). It brings the Android SDK in line with iOS, and it breaks source compatibility: there is no deprecation period. Most apps need four changes: the toolchain, `IRKit.initialize`, the two `IRKitLens` result callbacks, and any use of APIs that are no longer public. Work through the sections in order; each ends with what to search your code for.
+26.24.0 is the first release since `2026.3.082020261126` (Aug 20, 2026). It brings the Android SDK in line with iOS, and it breaks source compatibility: there is no deprecation period. Most apps need four changes: the toolchain, `IRKit.initialize`, the two `IRKitLens` result callbacks, and any use of APIs that are no longer public. Work through the sections in order; each ends with what to search your code for.
+
+## Version number
+
+IRKit Android now uses the same version number as IRKit iOS. `26.24.0` is the release after `2026.3.082020261126`, even though Gradle, Maven and other build tools order it as lower, so update the version by hand this once:
+
+- Move all four artifacts (`irkit-library`, `irkit-ui`, `irkit-analytics`, `irkit-logging`) to `26.24.0` together. Gradle's conflict resolution picks `2026.3.082020261126` for any IRKit artifact that is still requested at 2026.3, directly or through another library.
+- Dependabot and Renovate will not offer `26.24.0`, and may offer `2026.3.082020261126` as an upgrade. Ignore that update.
+- Dynamic versions such as `2026.+` or `+` keep resolving to 2026.3. Pin `26.24.0`.
 
 ## 1. Toolchain
 

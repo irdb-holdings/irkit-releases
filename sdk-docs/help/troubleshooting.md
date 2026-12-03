@@ -14,7 +14,7 @@ The AARs need Kotlin 2.3 or newer and `compileSdk` 35 or newer. See [App Depende
 
 ## Code from an Older Release No Longer Compiles
 
-Initialization, several `IRKitLens` callbacks and the public API changed in 2026.4. See the [Migration Guide](migration-2026-4.md).
+Initialization, several `IRKitLens` callbacks and the public API changed in 26.24.0. See the [Migration Guide](migration-26-24-0.md).
 
 ## Art-card IRCODEs Are Not Recognized
 
@@ -22,7 +22,7 @@ Art cards are off by default: set `IRKitConfiguration(showsArtCards = true)`.
 
 ## IRKitMissingPermissionsException
 
-`IRKit.initialize` no longer throws it: since 2026.4 it does not check permissions, and the class is still in the API. Request `CAMERA`, `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` before opening the lens.
+`IRKit.initialize` no longer throws it: since 26.24.0 it does not check permissions, and the class is still in the API. Request `CAMERA`, `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` before opening the lens.
 
 ## Unresolved IRKit Dependencies
 

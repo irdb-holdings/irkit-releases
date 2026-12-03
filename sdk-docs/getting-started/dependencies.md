@@ -47,6 +47,6 @@ Clients normally get this **transitively** via the published UI AAR. You do **no
 
 ## Kotlin and Compose Compiler
 
-- Kotlin **2.3 or newer**. The IRKit AARs are built with Kotlin 2.4.21, carry Kotlin 2.4 metadata and depend on `org.jetbrains.kotlin:kotlin-stdlib` 2.4.21, which Gradle resolves for you. With Kotlin 2.2 or older, compiling against them fails with an incompatible-metadata error. Kotlin 2.3 also requires the `kotlin { compilerOptions { jvmTarget… } }` DSL in place of `android { kotlinOptions { jvmTarget = "17" } }`; see the [Migration Guide](../help/migration-2026-4.md#1-toolchain).
+- Kotlin **2.3 or newer**. The IRKit AARs are built with Kotlin 2.4.21, carry Kotlin 2.4 metadata and depend on `org.jetbrains.kotlin:kotlin-stdlib` 2.4.21, which Gradle resolves for you. With Kotlin 2.2 or older, compiling against them fails with an incompatible-metadata error. Kotlin 2.3 also requires the `kotlin { compilerOptions { jvmTarget… } }` DSL in place of `android { kotlinOptions { jvmTarget = "17" } }`; see the [Migration Guide](../help/migration-26-24-0.md#1-toolchain).
 - `org.jetbrains.kotlin.plugin.compose` at your Kotlin version: required when Compose is enabled.
 - `compileSdk` 35 or newer: the AARs set `minCompileSdk` 35.

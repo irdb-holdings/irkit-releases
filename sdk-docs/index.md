@@ -18,7 +18,7 @@ Add the IRKit Maven libraries to your Android app, initialize with an [`IRKitCon
 6. Handle matches and link taps ([Result Handling](integration/result-handling.md)), or recognize images with no camera UI ([Headless Recognition](integration/headless-recognition.md))
 7. Call `IRKitUI.deInitialize()` when leaving the scanner
 
-Upgrading from `2026.3.082020261126`? Read the [Migration Guide](help/migration-2026-4.md) first: this release changes initialization and several `IRKitLens` callbacks.
+Upgrading from `2026.3.082020261126`? Read the [Migration Guide](help/migration-26-24-0.md) first: this release changes initialization and several `IRKitLens` callbacks.
 
 ## Sample Apps
 
