@@ -50,4 +50,6 @@ Package `com.irdb.irkitui`.
 
 ## Connectivity (irkit-library)
 
-`com.irdb.irkit.network.ConnectivityMonitor.isOnline` (`StateFlow<Boolean>`) and `refreshFromSystem(reason)`. See [Automatic Switching](../offline/automatic-switching.md).
+`com.irdb.irkit.network.ConnectivityMonitor.isOnline` (`StateFlow<Boolean>`) and `refreshFromSystem(reason)`. See [Automatic Switching](../offline/automatic-switching.md#reading-connectivity-yourself).
+
+> **Caution:** IRKit watches the network only once the offline engine starts. Until then `isOnline` stays `false`, which does not mean the device is offline. Without the offline engine, use Android's `ConnectivityManager`.

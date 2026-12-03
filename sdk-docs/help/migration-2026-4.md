@@ -149,8 +149,8 @@ The public API is now what these docs describe and nothing else. The following w
 | `ImageModel` fields and subtypes | `ImageModelShared`. `ImageModel` remains as an opaque type (`imageId`, `title`, `description`, `displayImageUrl`, `campaignId`, `campaignName`, `toShared()`) for `onImageTapForFullDetails` and `lastSeenImage` |
 | `CollapsedContent`, `ExpandedContent` and the other UI composables, cards, buttons, dialogs, `*Dimens` | [`IRResultCardPreview`](../integration/result-handling.md#a-result-card-outside-the-lens), or `IRKitLens(previewCard, detailCard)` |
 | Theming: `IRKitTheme`, `IRKitThemeProvider`, `IRKitUITheme`, `IRKitThemePresets`, typography, colors | None. `IRKitLens` themes itself from your lens configuration |
-| `OfflineNetworkSnackbar` | Your own UI from `ConnectivityMonitor.isOnline` |
-| `ConnectivityMonitor`'s other members, `DeviceConnectivity` | `ConnectivityMonitor.isOnline`, `refreshFromSystem(reason)` |
+| `OfflineNetworkSnackbar` | Your own UI, from Android's `ConnectivityManager` (`ConnectivityMonitor.isOnline` only while the offline engine is on; see section 7) |
+| `ConnectivityMonitor`'s other members, `DeviceConnectivity` | `ConnectivityMonitor.isOnline`, `refreshFromSystem(reason)`, which report connectivity only while the offline engine is on; otherwise Android's `ConnectivityManager` |
 | `LensCharacteristics`, `EnvironmentEndpoints`, `LensOrientationConfig`, `SegmentationConfig` | `IRKitConfiguration` and `IRKitLens` parameters |
 | `AnalyticsClient`, `AnalyticsConfig`, the analytics `models` / `network` types | [`AnalyticsService`](../integration/analytics.md) |
 | `IRKITLog`, `LoggingTag` (`irkit-logging`) | `IRKitConfiguration(enableDebugLogging = true)` |
@@ -165,7 +165,7 @@ The consumer ProGuard rules now keep only what IRKit reaches by name, not whole 
 
 - **Offline recognition is off until you turn it on.** Call `IRKit.offlineEngineEnabled = true` (or `setOfflineEngineEnabled(true)`) after `initialize`; the choice is stored. `prepopulateOfflineData` returns `NotAvailable` while it is off. See [Offline Recognition](../offline/index.md).
 - **Art cards are off by default.** An art-card match is no result unless `IRKitConfiguration(showsArtCards = true)`.
-- **No offline banner.** `IRKitLens` no longer shows "No internet connection"; offline, the lens stays clean and keeps running. Show your own from `ConnectivityMonitor.isOnline` if you want one. The yellow "requires good internet service" pill is gone too.
+- **No offline banner.** `IRKitLens` no longer shows "No internet connection"; offline, the lens stays clean and keeps running. Show your own if you want one, from Android's `ConnectivityManager`. `ConnectivityMonitor.isOnline` is a choice only while the offline engine is on: IRKit watches the network once the offline engine starts, and until then `isOnline` stays `false`, which does not mean the device is offline. The yellow "requires good internet service" pill is gone too.
 - **Result card links open in the in-app browser** (Chrome Custom Tabs), except links marked Open in Browser and non-web links. The match bar opens the Open-in-Browser link. Handle `onResultLinkTapped` to open links yourself.
 - **No gallery or torch button.** Both belonged to the Snapshot mode's bottom bar, which is gone with the mode selector (section 5), so `enableCameraRoll`, `onSelectImage` and `onTorchToggle` have no effect in Live+ (`enableCameraRoll` has none on iOS either; a [known issue](../CHANGELOG.md#known-issues)). To search a photo the user picks, open the picker yourself and call [`IRKit.identifyImage(bitmap)`](../integration/headless-recognition.md).
 - **Similar models** can appear on expanded result cards for retail product IRCODEs.
