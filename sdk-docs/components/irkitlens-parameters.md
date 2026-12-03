@@ -35,7 +35,7 @@ Client-facing parameters for [`com.irdb.irkitui.IRKitLens`](irkitlens-overview.m
 | `backButtonStyle`      | `IRCameraBackButtonStyle`      | `none`     | `arrow`, `close` or `none`: a round button at the top left. iOS `backButtonStyle` (iOS default `arrow`) |
 | `skipNotificationCards`  | `Boolean`                    | `false`    | Show no in-lens result cards. Android only |
 | `suppressNotFoundDialog` | `Boolean`                    | `false`    | A capture with no match shows no "No match found" message; the lens returns to live scanning. Android only |
-| `expandedCloseButtonPlacement` | `ExpandedCloseButtonPlacement` | `topRight` | Where the close (X) button sits on the expanded result card: `topRight` or `bottomCenter`. Android only |
+| `expandedCloseButtonPlacement` | `ExpandedCloseButtonPlacement` | `bottomCenter` | Where the close (X) button sits on the expanded result card: `bottomCenter` (below the card, as on iOS) or `topRight`. Android only |
 
 The policy and style types are in `com.irdb.irkitui.configuration`.
 

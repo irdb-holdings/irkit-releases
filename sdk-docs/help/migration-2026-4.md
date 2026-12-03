@@ -63,14 +63,14 @@ Builds no longer pick a client configuration at compile time. `ClientConfigBase`
 | What the client configuration set                  | Now |
 | -------------------------------------------------- | --- |
 | Subscription key, environment, company             | `IRKitConfiguration(subscriptionKey, analyticsCompany, environment)` |
-| Close button at the bottom of the expanded card    | `IRKitLens(expandedCloseButtonPlacement = ExpandedCloseButtonPlacement.bottomCenter)` |
+| Close button at the bottom of the expanded card    | The default; nothing to pass (`IRKitLens(expandedCloseButtonPlacement)`, `ExpandedCloseButtonPlacement.topRight` for the top right) |
 | No in-lens result cards                            | `IRKitLens(skipNotificationCards = true)` |
 | No not-found message after a capture             | `IRKitLens(suppressNotFoundDialog = true)` (it hides the "No match found" message) |
 | Landscape                                          | `IRKitLens(allowLandscape = true)`, with `android:configChanges="orientation\|screenSize"` |
 | Scan-to-site auto-launch (`ScanToSiteConfig`)      | `IRKitLens(autoLaunchScanToSite = IRAutoLaunchScanToSitePolicy.enabled)` |
 | Offline recognition                                | `IRKit.offlineEngineEnabled = true` after `initialize` (see section 7) |
 
-**Visible change:** the expanded result card's close (X) button now sits at the top right by default. In 2026.3 every customer build had it at the bottom centre; to keep it there, pass `IRKitLens(expandedCloseButtonPlacement = ExpandedCloseButtonPlacement.bottomCenter)` (`com.irdb.irkitui.configuration`).
+**No visible change:** the expanded result card's close (X) button stays at the bottom centre, below the card, where every 2026.3 customer build had it and where iOS has it. To move it to the top right, pass `IRKitLens(expandedCloseButtonPlacement = ExpandedCloseButtonPlacement.topRight)` (`com.irdb.irkitui.configuration`; Android only).
 
 `Tap2Scan.initialize` no longer turns on scan-to-site auto-launch for `IRKitLens`; pass `autoLaunchScanToSite = enabled` if you relied on it. `Tap2ScanLens` and `Tap2ScanOverlay` still always auto-launch.
 

@@ -26,7 +26,7 @@ fun IRKitLens(
     bottomContentPadding: Dp = 0.dp,
     onSnapshotSearchingChanged: ((Boolean) -> Unit)? = null,
     enableCameraRoll: Boolean = true,
-    expandedCloseButtonPlacement: ExpandedCloseButtonPlacement = ExpandedCloseButtonPlacement.topRight,
+    expandedCloseButtonPlacement: ExpandedCloseButtonPlacement = ExpandedCloseButtonPlacement.bottomCenter,
     skipNotificationCards: Boolean = false,
     suppressNotFoundDialog: Boolean = false,
     allowLandscape: Boolean = false,
