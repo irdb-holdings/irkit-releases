@@ -41,7 +41,7 @@ Return `kotlin.Unit.INSTANCE` from the Java lambdas passed to `prepopulateOfflin
 
 ## Initialize / Permissions Failures
 
-Sync and the lens share the same prerequisites: camera and location permissions, and a non-blank subscription key. Fix those first with [Initialize IRKit](../getting-started/initialize.md) and [Troubleshooting](../help/troubleshooting.md).
+Sync needs a successful `IRKit.initialize` (a non-blank subscription key and company identifier); the lens also needs the camera and location permissions. Fix those first with [Initialize IRKit](../getting-started/initialize.md) and [Troubleshooting](../help/troubleshooting.md).
 
 ## Need Library Version for Support
 

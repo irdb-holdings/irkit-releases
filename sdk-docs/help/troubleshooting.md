@@ -22,7 +22,7 @@ Art cards are off by default: set `IRKitConfiguration(showsArtCards = true)`.
 
 ## IRKitMissingPermissionsException
 
-Request `CAMERA`, `ACCESS_FINE_LOCATION`, and `ACCESS_COARSE_LOCATION`, then call initialize again.
+`IRKit.initialize` no longer throws it: since 2026.4 it does not check permissions, and the class is still in the API. Request `CAMERA`, `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` before opening the lens.
 
 ## Unresolved IRKit Dependencies
 

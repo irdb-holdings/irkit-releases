@@ -25,7 +25,7 @@ Package `com.irdb.irkit`. From Java, call the companion: `IRKit.Companion.initia
 | `IRKit.offlineEngineEnabled`, `setOfflineEngineEnabled`, `offlineEngineStatus`, `offlineSyncState`, `clearOfflineCache`, `recognizeOffline`, … | Offline recognition; see the [Offline API](../offline/offline-api.md) |
 | `getInstance().prepopulateOfflineData(force, onProgress, onResult)` | Download the offline catalog |
 
-`IRKitMissingPermissionsException` exposes `missingPermissions: List<String>` when initialize is blocked by permissions.
+`IRKitMissingPermissionsException` (`missingPermissions: List<String>`) is still in the API but no longer thrown: `initialize` does not check permissions.
 
 ## IREngine
 

@@ -67,7 +67,7 @@ Package `com.irdb.irkit`. Only the first two values are required.
 ## Checks & Errors
 
 - `IRKit.isInitialized()` / `IRKit.Companion.isInitialized()`: already set up?
-- `IRKitMissingPermissionsException`: missing camera or location permission; request them, then retry
+- `IRKitMissingPermissionsException`: no longer thrown. `initialize` does not check permissions; request them before opening the lens (see [Requirements](requirements.md#runtime-permission-flow))
 - `IllegalArgumentException`: blank `subscriptionKey` or `analyticsCompany`
 
 ## After Initialize: Build an IREngine

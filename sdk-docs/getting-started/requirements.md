@@ -39,7 +39,7 @@ From the sample app `AndroidManifest.xml`:
 
 Before opening the lens, grant at least camera and location (fine + coarse). The sample app requests them from `MainActivity` and only starts `IRKitLensActivity` when they are granted.
 
-`IRKit.initialize` may throw `IRKitMissingPermissionsException` if required permissions are still missing — catch it, request permissions, then retry.
+`IRKit.initialize` does not check permissions, and it no longer throws `IRKitMissingPermissionsException` (the class is still in the API). Request them before opening the lens.
 
 ## Build Tooling
 

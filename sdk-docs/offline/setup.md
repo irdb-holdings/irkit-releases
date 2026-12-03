@@ -26,7 +26,7 @@ IRKit.Companion.initialize(
         new IRKitConfiguration(BuildConfig.IRKIT_SUBSCRIPTION_KEY, "your-company-id"));
 ```
 
-Permissions (camera, location) and a non-blank key are still required. See [Initialize IRKit](../getting-started/initialize.md) for the full host pattern.
+The subscription key and company identifier must not be blank, and the lens still needs the camera and location permissions. See [Initialize IRKit](../getting-started/initialize.md) for the full host pattern.
 
 > **Note:** For offline apps, initialize early enough that you can finish a sync **before** the user opens the lens (for example on the screen before the camera, or right after the user grants permissions). Do not open `IRKitLens` until sync has completed.
 
