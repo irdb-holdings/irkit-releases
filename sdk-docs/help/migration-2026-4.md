@@ -23,7 +23,9 @@ kotlin {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
-``` See [App Dependencies](../getting-started/dependencies.md#kotlin-and-compose-compiler).
+```
+
+See [App Dependencies](../getting-started/dependencies.md#kotlin-and-compose-compiler).
 
 ## 2. Initialization: IRKitConfiguration
 
