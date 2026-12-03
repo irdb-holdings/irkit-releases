@@ -19,7 +19,7 @@ onIRCodeRecognized = { shared ->
 You can also observe the last match as a flow:
 
 ```kotlin
-IRKit.getInstance().imageRecognitionObserver.lastSeenImageShared  // StateFlow<ImageModelShared?>
+IRKit.getInstance().getImageRecognitionObserver().lastSeenImageShared  // StateFlow<ImageModelShared?>
 ```
 
 `null` means no recognition yet; a non-null value is always a real match.
@@ -62,4 +62,4 @@ For a match from the headless recognition API (`IRKit.identifyImage`), `microsit
 
 ## ImageModel
 
-`com.irdb.irkit.ImageModel` is the type a few older entry points still carry (`IRKitLens(onImageTapForFullDetails = …)` and `IRKit.getInstance().imageRecognitionObserver.lastSeenImage`). It is opaque: it exposes only `imageId`, `title`, `description`, `displayImageUrl`, `campaignId` and `campaignName`. Convert it with `imageModel.toShared()` for everything else, and prefer `lastSeenImageShared` to `lastSeenImage`.
+`com.irdb.irkit.ImageModel` is the type a few older entry points still carry (`IRKitLens(onImageTapForFullDetails = …)` and `IRKit.getInstance().getImageRecognitionObserver().lastSeenImage`). It is opaque: it exposes only `imageId`, `title`, `description`, `displayImageUrl`, `campaignId` and `campaignName`. Convert it with `imageModel.toShared()` for everything else, and prefer `lastSeenImageShared` to `lastSeenImage`.
