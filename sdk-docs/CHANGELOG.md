@@ -22,7 +22,7 @@ This release brings the Android SDK in line with iOS and breaks source compatibi
 
 ### Added
 
-- [`IRKitConfiguration`](getting-started/initialize.md#irkitconfiguration): environment, base URL, debug logging, device ID, app source, app version, user agent, debug overlay, segmentation model, art cards, metadata languages and haptics.
+- [`IRKitConfiguration`](getting-started/initialize.md#irkitconfiguration): environment, base URL, debug logging, device ID, app source, app version, user agent, debug overlay, segmentation model, art cards, metadata languages and Tap2Scan haptics.
 - [Headless recognition](integration/headless-recognition.md): `IRKit.identifyImage(bitmap, recordsScan)`, burst `identifyImage(schedule, framing, firstFrame, recordsScan) { captureFrame }` with `BurstSchedule.single`, and `IRKit.fetchIRCode(imageId)`, all returning `ImageModelShared`.
 - [Custom result cards](integration/result-handling.md#custom-result-cards): `IRKitLens(previewCard, detailCard)`, and `IRResultCardPreview` to draw IRKit's result card outside the lens.
 - [Camera controls and feedback](integration/camera-controls.md) on `IRKitLens`: `showCaptureButton` and `snapshotCapture`, `autoLaunchScanToSite`, `backButtonStyle` and `onBackButtonTapped`, `gazeBoundingMode` with `IRKit.setGazeBoundingMode` / `setGazePoint`, `onFrameQualityChanged` (`IRFrameQuality`, `IRQualityHint`) and `onCameraError` (`IRCameraError`).

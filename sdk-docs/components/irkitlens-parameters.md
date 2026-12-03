@@ -34,7 +34,7 @@ Client-facing parameters for [`com.irdb.irkitui.IRKitLens`](irkitlens-overview.m
 | `gazeBoundingMode`     | `Boolean?`                     | `null`     | Turn [Gaze Bounding Mode](../integration/camera-controls.md#gaze-bounding-mode) on or off while this lens is shown; `null` leaves it as it is. iOS `gazeBoundingMode` |
 | `backButtonStyle`      | `IRCameraBackButtonStyle`      | `none`     | `arrow`, `close` or `none`: a round button at the top left. iOS `backButtonStyle` (iOS default `arrow`) |
 | `skipNotificationCards`  | `Boolean`                    | `false`    | Show no in-lens result cards. Android only |
-| `suppressNotFoundDialog` | `Boolean`                    | `false`    | A capture with no match shows no "IRCODE Not Found" sheet. Android only |
+| `suppressNotFoundDialog` | `Boolean`                    | `false`    | A capture with no match shows no "No match found" message; the lens returns to live scanning. Android only |
 | `expandedCloseButtonPlacement` | `ExpandedCloseButtonPlacement` | `topRight` | Where the close (X) button sits on the expanded result card: `topRight` or `bottomCenter`. Android only |
 
 The policy and style types are in `com.irdb.irkitui.configuration`.

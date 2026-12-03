@@ -56,11 +56,11 @@ Package `com.irdb.irkit`. Only the first two values are required.
 | `appSource`                  | `String`        | `"app"`      | Identifies your app in scan statistics                                                                                                                                 |
 | `appVersion`                 | `String?`       | `null`       | Your app's version, sent with scan statistics                                                                                                                          |
 | `userAgent`                  | `String?`       | `null`       | Your app's user-agent string, sent with scan statistics. `null` uses the device's                                                                                      |
-| `enableDebugOptions`         | `Boolean`       | `false`      | Shows the lens's debug overlay (the box the segmentation model draws around the subject). Android has no debug sheet                                                   |
+| `enableDebugOptions`         | `Boolean`       | `false`      | Turns [Gaze Bounding Mode](../integration/camera-controls.md#gaze-bounding-mode) on at initialize: a live box around the subject, no guiding rectangle, and a capture sends that crop. `IRKit.setGazeBoundingMode` and `IRKitLens(gazeBoundingMode)` change it later. Android has no debug sheet |
 | `segmentationModelName`      | `String?`       | `null`       | Selects a specific bundled segmentation model. `null` lets your lens configuration choose                                                                              |
 | `showsArtCards`              | `Boolean`       | `false`      | Shows art-card IRCODEs (artist, title, year, medium) as lens results. When `false`, an art-card match is treated as no result. **Set it if your app shows art cards** |
 | `preferredMetadataLanguages` | `List<String>?` | `null`       | The languages to ask result metadata in, most preferred first, as BCP 47 tags (`"fr"`, `"en"`). `null` uses the device's languages                                     |
-| `hapticFeedbackEnabled`      | `Boolean`       | `true`       | Haptic feedback on IRKit's result cards and capture                                                                                                                    |
+| `hapticFeedbackEnabled`      | `Boolean`       | `true`       | Haptic feedback in [Tap2Scan](../tap2scan/overview.md) (`Tap2ScanLens`, `Tap2ScanOverlay`). `IRKitLens` has no haptic feedback                                          |
 
 `IRKit.getInstance().getConfiguration()` returns the configuration IRKit was initialized with.
 

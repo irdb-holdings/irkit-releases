@@ -64,7 +64,7 @@ Builds no longer pick a client configuration at compile time. `ClientConfigBase`
 | Subscription key, environment, company             | `IRKitConfiguration(subscriptionKey, analyticsCompany, environment)` |
 | Close button at the bottom of the expanded card    | `IRKitLens(expandedCloseButtonPlacement = ExpandedCloseButtonPlacement.bottomCenter)` |
 | No in-lens result cards                            | `IRKitLens(skipNotificationCards = true)` |
-| No "IRCODE Not Found" sheet                        | `IRKitLens(suppressNotFoundDialog = true)` |
+| No not-found message after a capture             | `IRKitLens(suppressNotFoundDialog = true)` (it hides the "No match found" message) |
 | Landscape                                          | `IRKitLens(allowLandscape = true)`, with `android:configChanges="orientation\|screenSize"` |
 | Scan-to-site auto-launch (`ScanToSiteConfig`)      | `IRKitLens(autoLaunchScanToSite = IRAutoLaunchScanToSitePolicy.enabled)` |
 | Offline recognition                                | `IRKit.offlineEngineEnabled = true` after `initialize` (see section 7) |
