@@ -1,0 +1,76 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.irdb",
+    "module": "irkit-logging",
+    "version": "26.24.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "irkit-logging-26.24.0.aar",
+          "url": "irkit-logging-26.24.0.aar",
+          "size": 7583,
+          "sha512": "b6425824209dc55df7fba64332d23f3fe164437737e9351451f64fc9722f8159f1ef11c9af30d28eb6d4ef871052a00544d1b98c723924ad958a2f0225e02a5d",
+          "sha256": "f36e1e3fdcd122f8beb3f8d595b25478cbfa92553c05c0ac0bc9f1e1efd9f8c8",
+          "sha1": "5c344ebfcd698df7fe9c1537b9732918060b11f4",
+          "md5": "b968978237e43c14395a9c05ea909fcc"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "irkit-logging-26.24.0.aar",
+          "url": "irkit-logging-26.24.0.aar",
+          "size": 7583,
+          "sha512": "b6425824209dc55df7fba64332d23f3fe164437737e9351451f64fc9722f8159f1ef11c9af30d28eb6d4ef871052a00544d1b98c723924ad958a2f0225e02a5d",
+          "sha256": "f36e1e3fdcd122f8beb3f8d595b25478cbfa92553c05c0ac0bc9f1e1efd9f8c8",
+          "sha1": "5c344ebfcd698df7fe9c1537b9732918060b11f4",
+          "md5": "b968978237e43c14395a9c05ea909fcc"
+        }
+      ]
+    }
+  ]
+}
