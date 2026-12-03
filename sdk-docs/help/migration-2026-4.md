@@ -47,13 +47,14 @@ IRKit.Companion.initialize(getApplicationContext(), new IRKitConfiguration(key, 
 Tap2Scan.INSTANCE.initialize(getApplicationContext(), new IRKitConfiguration(key, "your-company"));
 ```
 
+- `IRKitConfiguration` was an interface your app implemented (`getBackendUrl()`, `getIREngineUrl()`, `getAPIKey()`, `getSubscriptionKey()`, `getEnvironment()`, …) and passed to `IRKit.initialize(context, configuration)`. It is now a data class of values: delete your implementation and pass `IRKitConfiguration(subscriptionKey = …, analyticsCompany = …)`.
 - `IREngine` needs no `setConfiguration(…)` call: it reads the configuration given to `initialize`. Its other methods are no longer public.
 - `IRKit.getInstance().getConfiguration()` returns the `IRKitConfiguration`.
 - `IRKitUI.initialize(…)` and `IRKitUI.getBuildInfo(context)` are removed; `IRKitUI.getBuildInfo()` reports the initialized configuration, and `IRKitBuildInfo.clientName` is gone (use `companyName`).
 - `Tap2Scan.initialize` called again with a different key now switches to it instead of throwing.
 - New options with no earlier equivalent: `environment`, `baseURL`, `enableDebugLogging` (replaces the logging library's public API), `deviceID`, `appSource`, `appVersion`, `userAgent`, `enableDebugOptions`, `segmentationModelName`, `showsArtCards`, `preferredMetadataLanguages`, `hapticFeedbackEnabled`.
 
-**Search for:** `initialize(`, `setConfiguration(`, `getBuildInfo(`, `clientName`.
+**Search for:** `initialize(`, `: IRKitConfiguration`, `setConfiguration(`, `getBuildInfo(`, `clientName`.
 
 ## 3. Removed Client Configurations
 
@@ -69,9 +70,11 @@ Builds no longer pick a client configuration at compile time. `ClientConfigBase`
 | Scan-to-site auto-launch (`ScanToSiteConfig`)      | `IRKitLens(autoLaunchScanToSite = IRAutoLaunchScanToSitePolicy.enabled)` |
 | Offline recognition                                | `IRKit.offlineEngineEnabled = true` after `initialize` (see section 7) |
 
+**Visible change:** the expanded result card's close (X) button now sits at the top right by default. In 2026.3 every customer build had it at the bottom centre; to keep it there, pass `IRKitLens(expandedCloseButtonPlacement = ExpandedCloseButtonPlacement.bottomCenter)` (`com.irdb.irkitui.configuration`).
+
 `Tap2Scan.initialize` no longer turns on scan-to-site auto-launch for `IRKitLens`; pass `autoLaunchScanToSite = enabled` if you relied on it. `Tap2ScanLens` and `Tap2ScanOverlay` still always auto-launch.
 
-**Search for:** `Config`, `LibraryClient`, `irkitClient`.
+**Search for:** `Config`, `LibraryClient`, `irkitClient`, `IRKitLens(`.
 
 ## 4. Renamed Callbacks and Types
 
@@ -156,10 +159,17 @@ The public API is now what these docs describe and nothing else. The following w
 | `LensCharacteristics`, `EnvironmentEndpoints`, `LensOrientationConfig`, `SegmentationConfig` | `IRKitConfiguration` and `IRKitLens` parameters |
 | `AnalyticsClient`, `AnalyticsConfig`, the analytics `models` / `network` types | [`AnalyticsService`](../integration/analytics.md) |
 | `IRKITLog`, `LoggingTag` (`irkit-logging`) | `IRKitConfiguration(enableDebugLogging = true)` |
-| `IRKit.initialize` with an `IRKitServiceConfiguration`, `startIREngine`, `getContext`, `firebaseToken`, `getEnvironmentInformation`, `isLoadingDetails` | `IRKit.initialize(context, IRKitConfiguration)` |
-| `IRKit.createIRCode`, `getImageMeta`, `addImageToSaved`, `removeImageFromSaved`, `UserService`; `IRKitLens(showAddButton, enableIRCodeCreation, onCreatorModeRequested, onChoosePhotoForCreation, onTakePhotoForCreation, onImportVideoForCreation, externalCapturedBitmap, externalIsSearching)` | None: these belonged to the IRCODE app. Remove the calls |
+| `IRKit.startIREngine`, `getContext`, `firebaseToken`, `getEnvironmentInformation` | `IRKit.initialize(context, IRKitConfiguration)` |
+| `IRKitUI.getLensSearchString`, `refreshLensSession`, `getTheme` | None. `IRKitLens` loads your lens configuration and themes itself |
+| `IRKit.initializeOfflineMode`, `handleImageNotRecognized`; on `getImageRecognitionObserver()`: `isLoadingDetails`, `isOfflineModeInitializing`, `isOfflineModeInitialized`, `setContentExpanded` | [`IRKit.offlineEngineStatus`](../offline/enable-and-status.md) for offline readiness; none for the rest |
+| `IRKit.createIRCode`, `getImageMeta`, `addImageToSaved`, `removeImageFromSaved`, `registerActionCallbacks`, `invokeSaveCallback`, `invokeShareCallback`, `UserService`; `IRKitLens(showAddButton, enableIRCodeCreation, onCreatorModeRequested, onChoosePhotoForCreation, onTakePhotoForCreation, onImportVideoForCreation, externalCapturedBitmap, externalIsSearching)` | None: these belonged to the IRCODE app. Remove the calls |
 
 `IRKitTestFrameSource` and `IRKitTestBackend` are not in the release AARs.
+
+Two offline signatures changed:
+
+- From Java, `prepopulateOfflineData()` and `prepopulateOfflineData(force)` are gone: call `prepopulateOfflineData(force, onResult)` or `prepopulateOfflineData(force, onProgress, onResult)`. Kotlin calls with default arguments are unchanged.
+- `OfflineSyncResult.Success(summary)` is now `Success(summary, stats)`; destructuring or constructing it needs the second value. See [OfflineSyncResult](../offline/offline-sync-result.md).
 
 The consumer ProGuard rules now keep only what IRKit reaches by name, not whole `com.irdb.**` packages. If your own rules relied on IRKit's to keep IRKit classes your code reflects on, keep them in your rules.
 

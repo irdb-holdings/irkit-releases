@@ -36,7 +36,7 @@ Enable Compose in the module, apply the Compose compiler plugin, and align with 
 
 ## Lens Opens Then Blank / Crashes After Leave
 
-Always call `IRKitUI.deInitialize()` in the host Activity `onStop`. Re-initialize before opening the lens again.
+Call `IRKitUI.deInitialize()` in the host Activity `onStop`, so queued analytics are sent. Do not re-initialize before opening the lens again: IRKit stays initialized, and a second `IRKit.initialize` is ignored.
 
 ## Tap2Scan Initialize Fails
 

@@ -88,4 +88,4 @@ override fun onStop() {
 }
 ```
 
-Safe if already cleaned up. Call `IRKit.initialize` again before opening the lens on a later visit.
+`deInitialize` sends any queued analytics; IRKit stays initialized, and calling it twice is safe. You do not need to call `IRKit.initialize` again on a later visit: a second call is ignored, including a different configuration.

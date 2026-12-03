@@ -38,6 +38,7 @@ This release brings the Android SDK in line with iOS and breaks source compatibi
 ### Changed
 
 - `IRKitLens` result card web links open in the in-app browser (Chrome Custom Tabs), except links marked Open in Browser and non-web links; the match bar opens the Open-in-Browser link. The `url` handed to `onResultLinkTapped` carries the scan's attribution (`irclid`, `irsid`) on third-party sites.
+- The expanded result card's close (X) button is at the top right by default; it was at the bottom centre. To keep it there, pass `IRKitLens(expandedCloseButtonPlacement = ExpandedCloseButtonPlacement.bottomCenter)`.
 - `IRKitLens` no longer shows an offline banner or the "requires good internet service" pill.
 - `Tap2Scan.initialize` no longer turns on scan-to-site auto-launch for `IRKitLens`, and called again with a different key, it switches to that key.
 - TalkBack reads the result card's Save button as "Saved" or "Not saved".
