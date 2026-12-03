@@ -4,7 +4,7 @@ description: "Start IRKit once with an IRKitConfiguration, after permissions are
 order: 4
 ---
 
-Call `IRKit.initialize` once before opening the scanner, after permissions are granted and your subscription key is available. It takes one [`IRKitConfiguration`](#irkitconfiguration), the same set of values as `IRVisionConfiguration` on iOS. For the no-camera overlay, call [`Tap2Scan.initialize`](../tap2scan/initialize-and-layout.md) with the same type instead (before constructing `Tap2ScanLens`); see [IRKitTap2ScanActivity](../integration/irkittap2scan-activity.md) for the host Activity.
+Call `IRKit.initialize` once before opening the scanner, after permissions are granted and your subscription key is available. You can call it on the main thread or a background thread. It takes one [`IRKitConfiguration`](#irkitconfiguration), the same set of values as `IRVisionConfiguration` on iOS. For the no-camera overlay, call [`Tap2Scan.initialize`](../tap2scan/initialize-and-layout.md) with the same type instead (before constructing `Tap2ScanLens`); see [IRKitTap2ScanActivity](../integration/irkittap2scan-activity.md) for the host Activity.
 
 > **Caution:** **Call `IRKit.initialize` as close as possible to opening [`IRKitLens`](../components/irkitlens-overview.md).** Do not initialize at application cold start “just in case.” Initialize when the user is about to enter the scanner (for example, immediately before starting your lens Activity), then open `IRKitLens`.
 

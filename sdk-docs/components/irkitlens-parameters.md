@@ -18,7 +18,7 @@ Client-facing parameters for [`com.irdb.irkitui.IRKitLens`](irkitlens-overview.m
 | ---------------------- | ---------- | ---------- | ------------------------------------------------------------ |
 | `modifier`             | `Modifier` | `Modifier` | Size and placement; sample uses `fillMaxSize()`              |
 | `useFitScaleType`      | `Boolean`  | `false`    | `false` = FILL preview, `true` = FIT                         |
-| `topContentPadding`    | `Dp`       | `4.dp`     | Top inset; use `52.dp` for edge-to-edge under the status bar |
+| `topContentPadding`    | `Dp`       | `4.dp`     | Space from the top of the screen to the lens's top bar. The lens adds no status-bar inset; use `52.dp` for edge-to-edge under the status bar |
 | `bottomContentPadding` | `Dp`       | `0.dp`     | Bottom inset when your Activity has its own bottom UI        |
 | `allowLandscape`       | `Boolean`  | `false`    | Follow the device into landscape, where results open in a side panel. The Activity must declare `android:configChanges="orientation\|screenSize"`. Your lens configuration can also allow it. Android only |
 
@@ -46,7 +46,7 @@ The policy and style types are in `com.irdb.irkitui.configuration`.
 | `onIRCodeRecognized` | `((ImageModelShared) -> Boolean)?`              | `null`  | A match, once its details load. Return `true` to hide IRKit's result UI for it. See [Result Handling](../integration/result-handling.md). iOS `onIRCodeRecognized` |
 | `onResultLinkTapped` | `((IRResultLinkTapInfo) -> Boolean)?`           | `null`  | A link or product tap on a result card, before IRKit opens it. Return `true` when you handled it. iOS `onResultLinkTapped` |
 | `onImageNotRecognized` | `((Bitmap) -> Unit)?`                         | `null`  | A captured image matched nothing |
-| `onImageTapForFullDetails` | `((ImageModel) -> Unit)?`                   | `null`  | The user asked for the full details of a match; convert with `toShared()` |
+| `onImageTapForFullDetails` | `((ImageModel) -> Unit)?`                   | `null`  | The user tapped the image on an expanded result card, or tapped an Art card (Art cards do not expand in Live+); convert with `toShared()`. When `null`, those taps do nothing |
 | `previewCard`        | `(@Composable (ImageModelShared) -> Unit)?`     | `null`  | Your content for the collapsed result card. iOS `previewCard` |
 | `detailCard`         | `(@Composable (ImageModelShared) -> Unit)?`     | `null`  | Your content for the expanded result card. iOS `detailCard` |
 

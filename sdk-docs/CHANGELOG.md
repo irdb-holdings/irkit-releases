@@ -50,6 +50,7 @@ This release brings the Android SDK in line with iOS and breaks source compatibi
 
 - Custom fields on result cards no longer show as a raw data map, and the compact card no longer flashes its thumbnail when the same image is recognized again.
 - Analytics events are no longer lost when the server rejects a batch, and one repeated event can no longer stall delivery.
+- `IRKit.initialize` can be called from a background thread. Before, it stopped part-way through and analytics never started.
 
 ### Known Issues
 
