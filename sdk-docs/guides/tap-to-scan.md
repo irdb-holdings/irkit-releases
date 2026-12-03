@@ -8,12 +8,12 @@ Let viewers scan what’s on screen while they keep watching your video, then pr
 
 ## Overview
 
-Tap-to-scan overlays an IRCODE scanning experience on top of _your own_ video player — live TV/HLS or VOD. Your app owns the player and the trigger (a “Shop this scene” button, a long-press, a remote control action, anything you like). IRKit owns the scanning animation, recognition, and the result presentation.
+Tap-to-scan overlays an IRCODE scanning experience on top of _your own_ video player — live TV/HLS or VOD. Your app owns the player and, unless you use IRKit's [built-in scan button](tap-to-scan.md#built-in-scan-button-and-long-press), the trigger (a “Shop this scene” button, a long-press, a remote control action, anything you like). IRKit owns the scanning animation, recognition, and the result presentation.
 
 [`IRTapToScanView`](../reference/irtaptoscanview.md) is a transparent SwiftUI overlay you place above your player. When the viewer activates it, IRKit:
 
 1. runs a scanning animation over the _still-playing_ video (the overlay is transparent, so your video shows through — IRKit does **not** freeze or pause it),
-2. performs recognition as a **burst**, calling your `captureFrame` closure at several moments over the next few seconds until one of them matches (see [Capturing the frame](tap-to-scan.md#capturing-the-frame)),
+2. performs recognition as a **burst**, taking a frame at several moments over the next few seconds until one of them matches: from your `captureFrame` closure (see [Capturing the frame](tap-to-scan.md#capturing-the-frame)), or decoded by IRKit from the media you are playing (see [Host-owned capture](tap-to-scan.md#host-owned-capture)),
 3. on a match, presents an orientation-adaptive result takeover that reuses the same result cards as [`IRCameraView`](../reference/ircameraview.md) (general / product / art cards, an embedded scan-to-site web view, or a hand-off to an external browser), and
 4. on no match, shows a brief “No IRCODE found” hint that dismisses itself.
 
@@ -76,7 +76,7 @@ struct PlayerScreen: View {
 
 The video keeps playing behind the transparent scanning overlay. Add the lifecycle hooks below only if you want to react to scanning, results, or external content.
 
-> **Tip:** For live HLS streams, capture frames with `AVPlayerItemVideoOutput` rather than `AVAssetImageGenerator`, which is unreliable for streaming content. Apply the track’s preferred transform so the captured `UIImage` is upright.
+> **Tip:** For live HLS streams, capture frames with `AVPlayerItemVideoOutput` rather than `AVAssetImageGenerator`, which cannot decode HTTP Live Streaming. Apply the track’s preferred transform so the captured `UIImage` is upright. For files and progressive downloads, IRKit can capture the frames for you: see [Host-owned capture](tap-to-scan.md#host-owned-capture).
 
 ## Capturing the Frame
 
@@ -103,6 +103,90 @@ Keep the closure cheap. It runs on the main actor, so do not decode, resize, or 
 )
 ```
 
+## Host-owned Capture
+
+Instead of a `captureFrame` closure, you can give IRKit the media your player is playing and its position, and IRKit decodes each frame itself. Pass `mediaURL` (the URL the player is playing) and `playbackPosition` (the player's current position in seconds):
+
+```swift
+.irTapToScan(
+    isActive: $isScanning,
+    mediaURL: videoURL,
+    playbackPosition: { player.currentTime().seconds }
+)
+```
+
+On every burst attempt IRKit reads `playbackPosition` on the main thread and decodes the frame at exactly that time from `mediaURL` with `AVAssetImageGenerator`. Your player keeps playing, later attempts see later frames, and you write no frame-grabbing code. The decoded frame is the video alone: your player controls and anything else drawn over the video never reach the query.
+
+`mediaURL` must be the media on screen, or the scan looks at the wrong pictures. It works for local files and progressive downloads (`.mp4`, `.mov`, `.m4v`, over `file:` or HTTP(S)). HTTP Live Streaming (`.m3u8`) cannot be decoded this way, and neither can a position past the end of the media. Those attempts use the optional `fallbackFrame` closure, typically the same grabber you would pass as `captureFrame`:
+
+```swift
+.irTapToScan(
+    isActive: $isScanning,
+    mediaURL: content.url,
+    playbackPosition: { player.currentTime().seconds },
+    fallbackFrame: { player.currentFrame() }   // used for HLS
+)
+```
+
+The scanning animation and its cancel button show as soon as the scan is requested, while the first frame decodes. Each attempt waits at most three seconds for its frame, loading the media included; a slower one counts as failed, so a slow server or a stalled download cannot hold up the burst. Without `fallbackFrame`, an attempt that cannot be decoded is skipped, and a scan that gets no first frame within three seconds ends with `isActive` back to `false`, as it does when `captureFrame` returns `nil`.
+
+IRKit loads the media once per URL and keeps it while the overlay is on screen. If the first scan of a slow remote file gives up before the media has loaded, the load carries on and the next scan uses it. A load that fails, for example on a network error, is tried again by the next attempt. In our tests a progressive MP4 on a CDN loaded and decoded its first frame in about a second, and seeking far into a long file on a slow server took up to about two and a half seconds.
+
+Choose the form that fits your player:
+
+- **`mediaURL` and `playbackPosition`**: files and progressive downloads, when you would rather not grab frames yourself or your player draws controls over the video.
+- **`captureFrame`**: live HLS, DRM-protected media, or any player whose frames only your app can read.
+
+Every other parameter (the lifecycle hooks, `onIRCodeRecognized`, `onResultLinkTapped`, `scanButton`, `scansOnLongPress`) is the same in both forms, on [`IRTapToScanView`](../reference/irtaptoscanview.md) and on `.irTapToScan(...)`.
+
+## Built-in Scan Button and Long Press
+
+If you do not want to build your own trigger, IRKit can draw one. Both options are off by default, so hosts with their own trigger see no change.
+
+- `scanButton` draws a “SCAN WITH [IRCODE mark] IRCODE” pill over the player while no scan is running. Tapping it sets `isActive` to `true`. During a scan, the cancel button takes the same spot.
+- `scansOnLongPress` starts a scan when the viewer holds a finger on the video for half a second. Taps still reach your player. A press on a UIKit control, or on a sheet presented over the player, does not count. A press on a SwiftUI control drawn over the video does, so leave this off if your own controls use long presses.
+
+```swift
+.irTapToScan(
+    isActive: $isScanning,
+    captureFrame: { player.currentFrame() },
+    scanButton: .default,
+    scansOnLongPress: true
+)
+```
+
+Customize the button with [`IRTapToScanButtonStyle`](../reference/irtaptoscanbuttonstyle.md). Start from `.default` and change what you need:
+
+```swift
+var style = IRTapToScanButtonStyle.default
+style.leadingText = "SHOP WITH"
+style.alignment = .bottomTrailing
+style.padding = EdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24)
+
+PlayerView(player: player)
+    .irTapToScan(isActive: $isScanning,
+                 captureFrame: { player.currentFrame() },
+                 scanButton: style)
+```
+
+| Property | Default | Meaning |
+|---|---|---|
+| `leadingText` | `"SCAN WITH"` | Text before the mark; empty hides it. |
+| `trailingText` | `"IRCODE"` | Text after the mark. `"IRCODE"` draws the IRCODE wordmark; other text is set in the button's font; empty hides it. |
+| `icon` | `nil` | Replaces the IRCODE mark, tinted with `foregroundColor`. |
+| `showsIcon` | `true` | Whether the mark (or `icon`) is shown. |
+| `alignment` | `.topTrailing` | Where the button sits over the player. |
+| `padding` | `16` on every side | Distance from the screen's safe area on the sides `alignment` places the button against, even when your player ignores the safe area. |
+| `contentPadding` | `5` vertical, `12` horizontal | Space inside the button. |
+| `backgroundColor` | dark translucent grey | The button's fill. |
+| `foregroundColor` | `.white` | Text, mark and wordmark. |
+| `iconAccentColor` | `nil` | The bar inside the IRCODE mark; `nil` cuts it out so the background shows through. |
+| `cornerRadius` | `nil` | `nil` draws a capsule. |
+| `fontSize`, `fontWeight`, `tracking` | `12`, `.bold`, `0.4` | Text size, weight and letter spacing; the wordmark scales with `fontSize`. |
+| `iconSize` | `18` | Width and height of the mark. |
+| `itemSpacing` | `6` | Space between text, mark and wordmark. |
+| `accessibilityLabel` | `"Scan with IRCODE"` | What VoiceOver reads. |
+
 ## Per-content Lenses
 
 If a host associates a different lens with each piece of content (for example a live-news lens versus a shoppable-VOD lens), pass `subscriptionKey`. The SDK switches the active lens in place for that scan without tearing down the rest of your [`IRVisionConfiguration`](../reference/irvisionconfiguration.md).
@@ -122,6 +206,7 @@ When `subscriptionKey` is `nil`, the overlay uses whatever lens your app last co
 The overlay never touches your player — IRKit does **not** pause, freeze, or resume playback. The video continues playing through the transparent scanning overlay and behind the dimmed result takeover. If you _want_ to pause (for example to avoid spoilers behind the result panel, or to mute audio while a web view is open), do it yourself in these hooks:
 
 - `onScanStarted` — fired when a scan begins (after the first frame is captured). You _can_ pause here, but prefer not to: the burst’s later attempts exist to sample the scene as it moves, and a paused player hands every attempt the same frame.
+- `onIRCodeRecognized(ImageModel)` — fired on the main thread with the matched [`ImageModel`](../reference/imagemodel.md), once per scan, just before `onScanFinished(true)`. It is not called on a miss or a cancelled scan. The result cards still show; to take over their links, use `onResultLinkTapped` (see [Intercepting Result Links](tap-to-scan.md#intercepting-result-links)).
 - `onScanFinished(Bool)` — fired when recognition completes; the `Bool` is `true` on a match, `false` on a no-match.
 - `onWillPresentExternalContent` — fired right before the result opens external web content (an in-app Safari sheet, an `openInNewWindow` link, or a deep link). Pause the player here.
 - `onDidDismissExternalContent` — fired after that external content is dismissed. Resume the player here.
@@ -134,9 +219,12 @@ The overlay never touches your player — IRKit does **not** pause, freeze, or r
     onWillPresentExternalContent: { player.pause() },
     onDidDismissExternalContent: { player.play() },
     onScanStarted: { /* optional: player.pause() */ },
-    onScanFinished: { matched in print("matched: \(matched)") }
+    onScanFinished: { matched in print("matched: \(matched)") },
+    onIRCodeRecognized: { imageModel in recentScans.append(imageModel.imageID) }
 )
 ```
+
+To follow matches from outside the player screen, observe [`IRVision.lastRecognizedIRCodeStream`](../reference/irvision.md#lastrecognizedircodestream); tap-to-scan matches feed it, and it goes back to `nil` when the viewer closes the result or a scan finds nothing, so scanning the same picture again is reported again. See [Observing matches app-wide](camera-view.md#observing-matches-app-wide).
 
 ## Intercepting Result Links
 
@@ -160,6 +248,10 @@ Result-card links, scan-to-site actions, and product taps can be intercepted exa
 
 The closure receives an [`IRResultLinkTapInfo`](../reference/irresultlinktapinfo.md) describing the tap — its `kind` (`link` / `scanToSite` / `product`), `source`, resolved `url`, original `urlString`, optional `title`/`icon`, and the recognized image’s `imageID` and preview text. For a full discussion of link kinds and sources, see [Intercepting result links](link-interception.md).
 
+## Similar Products
+
+When the matched IRCODE comes from a retail product feed, its expanded card can list **Similar models**: up to eight near-identical products with a photo, title and price. A tap opens the product's page in the external browser (Safari) and reaches `onResultLinkTapped` first with `source == .similarProduct`; `onWillPresentExternalContent` fires before the hand-off, as for any external link. See [Similar products on result cards](camera-view.md#similar-products-on-result-cards).
+
 ## Orientation
 
 The result takeover adapts to the device orientation; no host configuration is required.
@@ -174,7 +266,7 @@ The viewer dismisses the result without any close button:
 - **Swipe** — in portrait, the card’s own swipe-down gesture; in landscape, a left-to-right swipe slides the panel off the trailing edge.
 - **Tap the backdrop** — tapping the dimmed area behind the card dismisses it.
 
-During the **scanning** phase a small cancel (✕) button is shown in the top corner so the viewer can back out before a result appears. A **no-match** hint dismisses itself after a couple of seconds (or on tap). In every case the SDK flips `isActive` back to `false` when the experience ends.
+During the **scanning** phase a small cancel (✕) button is shown in the top corner so the viewer can back out before a result appears. A cancelled scan reports nothing, even if its search finishes afterwards: no result, no `onScanFinished`, no analytics, and no change to `IRVision.lastRecognizedIRCode`. A **no-match** hint dismisses itself after a couple of seconds (or on tap). In every case the SDK flips `isActive` back to `false` when the experience ends.
 
 ## Using the View Directly
 

@@ -10,7 +10,7 @@ Use [`AnalyticsService`](../reference/analyticsservice.md) to read or extend the
 
 IRKit records analytics for its camera and recognition experiences. The public analytics API lets hosts add events for UI and recognition flows outside the SDK-provided views.
 
-Most host apps do not need to do anything to benefit from this — the SDK records its own events automatically once [`configure(with:)`](../reference/irvision.md#configurewith) has run. The public surface described below exists for hosts that want to:
+Most host apps do not need to do anything to benefit from this — the SDK records its own events automatically once [`configure(with:)`](../reference/irvision.md#configurewith) has run. Every event reports the linked IRKit release as `libraryVersion`, the same value as [`IRVision.sdkVersion`](../reference/irvision.md#sdkversion). The public surface described below exists for hosts that want to:
 
 - attach their own user identity to IRKit’s events
 - emit additional `view` / `buttonPressed` / `link` / `status` events from host UI that lives outside `IRCameraView`

@@ -130,7 +130,7 @@ struct PlayerScreen: View {
 }
 ```
 
-See [Adding tap-to-scan over a video player](guides/tap-to-scan.md).
+For files and progressive downloads, pass `mediaURL` and `playbackPosition` instead of `captureFrame` and IRKit decodes the frames itself. Add `scanButton: .default` for IRKit's own “SCAN WITH IRCODE” trigger. See [Adding tap-to-scan over a video player](guides/tap-to-scan.md).
 
 ### UIKit Hosting
 
@@ -141,12 +141,14 @@ IRKit does not ship a separate `IRCameraViewController`. For UIKit apps, present
 - [`IRVision`](reference/irvision.md): Provides image recognition for still images and live camera frames
 - [`IRVisionConfiguration`](reference/irvisionconfiguration.md): Configuration values used to initialize the IRKit SDK
 - [`IREnvironment`](reference/irenvironment.md): The service environment that IRKit should use
+- [`IRBuildInfo`](reference/irbuildinfo.md): Version and build information for the IRKit framework your app links
+- [`IRAttribution`](reference/irattribution.md): A third-party component and the license notice that must ship with it
+- [`IRCreditsView`](reference/ircreditsview.md): A credits screen listing the open-source components IRKit ships, with their license notices
 - [Configuring IRKit](guides/configuration.md): Use IRVisionConfiguration to initialize IRKit with your subscription key, environment, and partner-specific analytics values
 
 ## Camera Experience
 
 - [`IRCameraView`](reference/ircameraview.md): A SwiftUI view that provides a camera interface for IRKit recognition
-- [`IRCameraMode`](reference/ircameramode.md): Defines the different modes available for the camera interface
 - [`IRCameraBackButtonStyle`](reference/ircamerabackbuttonstyle.md): Defines the visual style of the back button
 - [`IRAutoLaunchScanToSitePolicy`](reference/irautolaunchscantositepolicy.md): Controls whether recognized IRCODEs with an embeddable scan-to-site link skip the collapsed card and expand directly into the in-card web view
 - [`IRResultLinkTapInfo`](reference/irresultlinktapinfo.md): Metadata about a link/product action initiated from IRKit’s result card UI
@@ -159,6 +161,7 @@ IRKit does not ship a separate `IRCameraViewController`. For UIKit apps, present
 ## Tap-to-Scan Over Video
 
 - [`IRTapToScanView`](reference/irtaptoscanview.md): A reusable, orientation-aware “tap to scan” overlay that a host app places above its own video player
+- [`IRTapToScanButtonStyle`](reference/irtaptoscanbuttonstyle.md): Look and placement of the built-in “SCAN WITH IRCODE” button that IRTapToScanView can show over the host’s player
 - [Adding tap-to-scan over a video player](guides/tap-to-scan.md): Let viewers scan what’s on screen while they keep watching your video, then present IRKit’s result experience as an orientation-adaptive takeover
 
 ## Recognition Results

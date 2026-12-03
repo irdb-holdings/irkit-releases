@@ -89,3 +89,7 @@ let cameraView = IRCameraView()
 ```
 
 For link interception, also consider [`onResultLinkTapped(_:)`](../reference/ircameraview.md#onresultlinktapped_).
+
+## Credits Screen
+
+[`IRCreditsView`](../reference/ircreditsview.md) is a SwiftUI view too. Push it from a UIKit settings or legal screen with `UIHostingController(rootView: IRCreditsView())`. See [Open-source credits](configuration.md#open-source-credits).

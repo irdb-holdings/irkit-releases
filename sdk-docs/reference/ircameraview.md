@@ -16,8 +16,7 @@ Usage Example:
 ```swift
 IRCameraView()
     .showGuidingRectangle(true)
-    .enableFlashlight(true)
-    .supportedModes([.snapshot, .live])
+    .showCaptureButton()
     .onIRCodeRecognized { imageModel in
         print("Found image: \(imageModel.title ?? imageModel.previewTitle)")
         return false
@@ -78,22 +77,6 @@ Sets the back button style (arrow or close).
 
 A modified IRCameraView.
 
-### defaultMode(_:)
-
-Sets the default camera mode used when the view first appears.
-
-```swift
-@MainActor func defaultMode(_ mode: IRCameraMode) -> IRCameraView
-```
-
-**Parameters**
-
-- `mode`: The default `IRCameraMode` to use. Defaults to `.live`.
-
-#### Return Value
-
-A modified IRCameraView.
-
 ### detailCard(content:)
 
 Supplies a custom expanded (detail) card shown when a recognized result is expanded.
@@ -112,7 +95,7 @@ A modified IRCameraView.
 
 ### enableCameraRoll(_:)
 
-Enables access to the camera roll for picking existing images.
+Meant to show a button for picking a photo from the camera roll.
 
 ```swift
 @MainActor func enableCameraRoll(_ enable: Bool = false) -> IRCameraView
@@ -120,11 +103,15 @@ Enables access to the camera roll for picking existing images.
 
 **Parameters**
 
-- `enable`: Whether to enable camera roll access. Defaults to true.
+- `enable`: Whether to show the camera-roll button. Defaults to false.
 
 #### Return Value
 
 A modified IRCameraView.
+
+#### Discussion
+
+Currently has no effect: the Live+ camera shows no camera-roll button, so the user cannot pick a photo whatever you pass. The modifier is kept so existing code still compiles.
 
 ### enableDebugOptions(_:)
 
@@ -144,7 +131,7 @@ A modified IRCameraView.
 
 ### enableFlashlight(_:)
 
-Enables flashlight (torch) control for low‑light conditions.
+Meant to show a flashlight (torch) button for low-light conditions.
 
 ```swift
 @MainActor func enableFlashlight(_ enable: Bool = false) -> IRCameraView
@@ -152,11 +139,15 @@ Enables flashlight (torch) control for low‑light conditions.
 
 **Parameters**
 
-- `enable`: Whether to enable flashlight control. Defaults to true.
+- `enable`: Whether to show the flashlight button. Defaults to false.
 
 #### Return Value
 
 A modified IRCameraView.
+
+#### Discussion
+
+Currently has no effect: the Live+ camera shows no flashlight button, whatever you pass. The modifier is kept so existing code still compiles.
 
 ### gazeBoundingMode(_:)
 
@@ -177,22 +168,6 @@ A modified IRCameraView.
 #### Discussion
 
 Enabling this mode also selects an appropriate segmentation model, hides the guiding rectangle, and changes the capture button so it submits the gaze crop (instead of a full-screen photo) with a freeze + in-box spinner while searching.
-
-### liveModeTitle(_:)
-
-Overrides the display title for the Live+ mode.
-
-```swift
-@MainActor func liveModeTitle(_ title: String) -> IRCameraView
-```
-
-**Parameters**
-
-- `title`: The title to display in the segmented control.
-
-#### Return Value
-
-A modified IRCameraView.
 
 ### onBackButtonTapped(_:)
 
@@ -226,22 +201,6 @@ Registers a callback for camera‑related errors.
 
 A modified IRCameraView.
 
-### onCameraModeChanged(_:)
-
-Registers a callback that fires when the camera mode changes.
-
-```swift
-@MainActor func onCameraModeChanged(_ action: @escaping (IRCameraMode) -> Void) -> IRCameraView
-```
-
-**Parameters**
-
-- `action`: Closure called with the new `IRCameraMode`.
-
-#### Return Value
-
-A modified IRCameraView.
-
 ### onFrameQualityChanged(_:)
 
 Registers a callback invoked when live frame quality changes. The handler receives the current quality percentage and hints.
@@ -257,6 +216,34 @@ Registers a callback invoked when live frame quality changes. The handler receiv
 #### Return Value
 
 A modified IRCameraView.
+
+### onIRCodeNotRecognized(_:)
+
+Registers a callback invoked when a capture finds no IRCODE.
+
+```swift
+@MainActor func onIRCodeNotRecognized(_ action: @escaping (UIImage) -> Bool) -> IRCameraView
+```
+
+**Parameters**
+
+- `action`: Closure called with the query image. Return `true` to suppress IRKit’s no-match indicator.
+
+#### Return Value
+
+A modified IRCameraView.
+
+#### Discussion
+
+The closure receives the query image: the photo IRKit searched with, turned upright. That is the shutter capture, or the gaze crop in Gaze Bounding Mode.
+
+When it fires:
+
+- Once after each capture from the capture button (see [`showCaptureButton(_:)`](ircameraview.md#showcapturebutton_) and [`snapshotCapture(_:)`](ircameraview.md#snapshotcapture_)) whose search finds no IRCODE, online or offline.
+- Never for Live+ frames. The live scan looks at several frames a second and most of them match nothing, so a live miss is not an event.
+- Not when the user cancels the search.
+
+The closure runs on the main thread. Return `true` to suppress IRKit’s “No match found” indicator and show your own UI; return `false` to let IRKit show it as well. Either way the lens goes back to Live+ scanning.
 
 ### onIRCodeRecognized(_:)
 
@@ -332,7 +319,7 @@ A modified IRCameraView.
 
 The lens always runs as Live+; tapping the capture button performs a single snapshot capture — it pauses the live scan, runs the snapshot recognition pipeline (with the shutter animation), presents the result, and resumes Live+ when the result is dismissed or no match is found.
 
-This replaces the deprecated Live+/Snapshot mode selector.
+This replaces the Live+/Snapshot mode selector, which was removed.
 
 An explicit call always wins over the lens configuration. Prefer [`snapshotCapture(_:)`](ircameraview.md#snapshotcapture_) when you want to defer to the lens instead.
 
@@ -347,22 +334,6 @@ Displays or hides a guiding rectangle overlay that helps users align the camera 
 **Parameters**
 
 - `show`: Whether to show the guiding rectangle. Defaults to true.
-
-#### Return Value
-
-A modified IRCameraView.
-
-### showModeSelector(_:)
-
-Shows or hides the mode selector control (e.g., Snapshot vs Live).
-
-```swift
-@MainActor func showModeSelector(_ show: Bool = true) -> IRCameraView
-```
-
-**Parameters**
-
-- `show`: Whether to display the mode selector. Defaults to true.
 
 #### Return Value
 
@@ -383,19 +354,3 @@ Controls whether a shutter (capture) button is shown inside the Live+ lens.
 - `.disabled`: never show the capture button, regardless of lens configuration.
 
 [`showCaptureButton(_:)`](ircameraview.md#showcapturebutton_) maps onto `.enabled` / `.disabled` and remains the short form for hosts that want to force the setting.
-
-### snapshotModeTitle(_:)
-
-Overrides the display title for the Snapshot mode.
-
-```swift
-@MainActor func snapshotModeTitle(_ title: String) -> IRCameraView
-```
-
-**Parameters**
-
-- `title`: The title to display in the segmented control.
-
-#### Return Value
-
-A modified IRCameraView.

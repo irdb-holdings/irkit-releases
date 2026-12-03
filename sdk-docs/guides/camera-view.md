@@ -21,6 +21,12 @@ The callback name is `onIRCodeRecognized`, but the value passed to your app is a
 
 If you do not override the cards, IRKit uses its built-in result UI.
 
+### Similar Products on Result Cards
+
+When an IRCODE comes from a retail product feed, its expanded card can end with a **Similar models** list: up to eight products that look almost the same as the scanned one (other models in the same chassis, for example), each with a photo, a title in up to three lines, and a price. The list appears only when the IRCODE carries similar-product data; other cards are unchanged.
+
+A tap on a row opens that product's page in the external browser (Safari), not in the in-card web view. It reaches [`onResultLinkTapped(_:)`](../reference/ircameraview.md#onresultlinktapped_) first, with `kind == .product`, `source == .similarProduct` and `openInNewWindow == true`; return `true` to handle it yourself. See [Intercepting result links](link-interception.md).
+
 ## Quick Start
 
 ```swift
@@ -218,6 +224,55 @@ IRCameraView()
 
 This is the best callback when you want to route to your own detail screen instead of using the built-in cards.
 
+### No Match
+
+Use [`onIRCodeNotRecognized(_:)`](../reference/ircameraview.md#onircodenotrecognized_) to find out when a capture finds nothing. It fires once after a capture-button shot whose search, online or offline, finds no IRCODE, and receives the query image IRKit searched with: the photo turned upright, or the gaze crop in [Gaze Bounding Mode](camera-view.md#gaze-bounding-mode).
+
+It never fires for Live+ frames: the live scan looks at several frames a second and most of them match nothing, so a live miss is not an event. It does not fire when the user cancels the search either.
+
+The closure runs on the main thread. Return `true` to hide IRKit's "No match found" indicator and show your own UI, or `false` to keep it. Either way the lens goes back to Live+ scanning.
+
+```swift
+IRCameraView()
+    .showCaptureButton()
+    .onIRCodeNotRecognized { queryImage in
+        missedImage = queryImage
+        showNoMatchHelp = true
+        return true   // hide IRKit's "No match found" pill
+    }
+```
+
+### Observing Matches App-wide
+
+The per-view callbacks tell the view's host about a match. To follow recognitions from anywhere in your app, such as a model object or a badge outside the camera screen, read [`IRVision.lastRecognizedIRCode`](../reference/irvision.md#lastrecognizedircode) or iterate [`IRVision.lastRecognizedIRCodeStream`](../reference/irvision.md#lastrecognizedircodestream).
+
+The stream delivers the current value first, then every change. Each access returns a new stream, so any number of listeners can observe at once, and a slow listener receives the newest value rather than a backlog. The same IRCODE staying in view is not repeated, but scanning it again after its result closed is.
+
+```swift
+struct MatchBadge: View {
+    @State private var recognized: ImageModel?
+
+    var body: some View {
+        Text(recognized?.previewTitle ?? "Nothing recognized")
+            .task {
+                // Cancelled with the view; the stream never ends on its own.
+                for await imageModel in IRVision.lastRecognizedIRCodeStream {
+                    recognized = imageModel
+                }
+            }
+    }
+}
+```
+
+`IRCameraView` sets the value for Live+ matches and capture-button shots, and [`IRTapToScanView`](../reference/irtaptoscanview.md) sets it for tap-to-scan matches, including matches whose built-in UI you suppressed from `onIRCodeRecognized`. Direct calls such as [`identifyImage(_:recordsScan:)`](../reference/irvision.md#identifyimage_recordsscan) do not set it. It goes back to `nil` when:
+
+- a live match leaves the view (the IRCODE has not been seen for a few seconds),
+- the user closes IRKit's result card for a capture-button shot, or the tap-to-scan result (or you set `isActive` to `false` while it shows),
+- a capture-button shot or a tap-to-scan finds no IRCODE, or
+- you call [`IRVision.clearLastRecognizedIRCode()`](../reference/irvision.md#clearlastrecognizedircode), for example after dismissing your own result screen, so the next recognition of the same IRCODE is reported again.
+
+A match whose built-in result UI you suppressed from `onIRCodeRecognized` stays after your own result screen closes, since IRKit cannot see it close: call `clearLastRecognizedIRCode()` there.
+
 ### Camera Errors
 
 Use [`onCameraError(_:)`](../reference/ircameraview.md#oncameraerror_) to surface camera-session or recognition errors in your own UI.
@@ -334,27 +389,27 @@ IRCameraView()
 
 If you provide a preview card but return `EmptyView()` for the detail card, the preview remains visible but no expanded detail view is shown.
 
-## Deprecated: the Mode Selector
+## Removed: the Mode Selector
 
-Earlier versions of IRKit exposed a Live+/Snapshot segmented **mode selector** in the camera chrome, configured through the modifiers below. Partners found switching modes confusing, so the selector has been removed. The lens is now always Live+, and Snapshot is exposed as the optional capture button described above.
+Earlier versions of IRKit exposed a Live+/Snapshot segmented **mode selector** in the camera chrome. It was removed from the experience when the lens became Live+ only, and its API is now removed too. The lens is always Live+, and Snapshot is the optional capture button described in [Recognition Modes: Live+ and Snapshot](camera-view.md#recognition-modes-live-and-snapshot).
 
-These modifiers are **deprecated** and no longer affect the visible experience. They remain on the API surface only for source compatibility and will be removed in a future release:
+These declarations no longer exist, so code that calls them stops compiling:
 
-- [`showModeSelector(_:)`](../reference/ircameraview.md#showmodeselector_) — replaced by [`showCaptureButton(_:)`](../reference/ircameraview.md#showcapturebutton_)
-- [`defaultMode(_:)`](../reference/ircameraview.md#defaultmode_) — the lens is always Live+
-- [`liveModeTitle(_:)`](../reference/ircameraview.md#livemodetitle_) — the selector is gone
-- [`snapshotModeTitle(_:)`](../reference/ircameraview.md#snapshotmodetitle_) — the selector is gone
-- [`onCameraModeChanged(_:)`](../reference/ircameraview.md#oncameramodechanged_) — no longer fires for user-driven mode changes
-
-Migration:
+| Removed | What to do |
+|---|---|
+| `IRCameraMode` | Delete references; the lens has a single mode. |
+| `showModeSelector(_:)` | Delete the call. For single-shot capture, use [`showCaptureButton(_:)`](../reference/ircameraview.md#showcapturebutton_) or [`snapshotCapture(_:)`](../reference/ircameraview.md#snapshotcapture_). |
+| `defaultMode(_:)` | Delete the call; the lens always starts in Live+. |
+| `liveModeTitle(_:)`, `snapshotModeTitle(_:)` | Delete the calls; there is no selector to label. |
+| `onCameraModeChanged(_:)` | Delete the call; the mode never changes. |
 
 ```swift
-// Before — selector with a default mode
+// Before: selector with a default mode
 IRCameraView()
     .showModeSelector(true)
     .defaultMode(.snapshot)
 
-// After — always Live+, with the capture button for single-shot snapshots
+// After: always Live+, with the capture button for single-shot snapshots
 IRCameraView()
     .showCaptureButton()
 ```
@@ -362,5 +417,4 @@ IRCameraView()
 ## Other Modifiers
 
 - [`gazeBoundingMode(_:)`](../reference/ircameraview.md#gazeboundingmode_)
-- [`enableCameraRoll(_:)`](../reference/ircameraview.md#enablecameraroll_)
-- [`enableFlashlight(_:)`](../reference/ircameraview.md#enableflashlight_)
+- [`enableCameraRoll(_:)`](../reference/ircameraview.md#enablecameraroll_) and [`enableFlashlight(_:)`](../reference/ircameraview.md#enableflashlight_) currently have no effect: the Live+ camera shows no camera-roll or flashlight button. They remain so existing code compiles. To recognize a photo the user picks, present your own picker and pass the image to [`identifyImage(_:recordsScan:)`](../reference/irvision.md#identifyimage_recordsscan) (see [Recognizing still images](static-image-recognition.md)).
