@@ -6,7 +6,7 @@ order: 25
 
 ## Initialize Fails / Blank Key or Company
 
-`IRKitConfiguration` throws `IllegalArgumentException` when `subscriptionKey` or `analyticsCompany` is blank. Set `irkitSubscriptionKey` in `local.properties` and rebuild so `BuildConfig` updates, and pass the company identifier IRCODE gave you.
+`IRKit.initialize` and `Tap2Scan.initialize` throw `IllegalArgumentException` when the configuration's `subscriptionKey` or `analyticsCompany` is blank. Set `irkitSubscriptionKey` in `local.properties` and rebuild so `BuildConfig` updates, and pass the company identifier IRCODE gave you.
 
 ## Compile Error: Incompatible Kotlin Metadata, or minCompileSdk
 

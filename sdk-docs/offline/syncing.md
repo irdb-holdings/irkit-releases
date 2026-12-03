@@ -101,4 +101,4 @@ IRKit.offlineResyncWindowMinutes = 10
 | `NotAvailable` | Offline is off, or the engine is not in this build — see `IRKit.offlineEngineStatus`           |
 | `Failed`       | Show the message, keep lens disabled for offline use, offer retry when online                   |
 
-> **Note:** The callbacks always run on the **main thread**. Sync work itself runs in the background and does not block the UI.
+> **Note:** `onProgress`, and `onResult` for a sync that ran (`Success` or `Failed`), run on the **main thread**. `NotAvailable` and `Skipped` are reported at once, on the thread that called `prepopulateOfflineData`; switch to the main thread yourself before touching UI if you call it from a background thread. Sync work itself runs in the background and does not block the UI.

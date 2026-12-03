@@ -1,7 +1,7 @@
 ---
 title: "Sample App Walkthrough"
 description: "The sample app's flow, from permissions to a match"
-order: 6
+order: 10
 ---
 
 The sample app, end to end.

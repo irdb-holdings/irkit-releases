@@ -1,7 +1,7 @@
 ---
 title: "Headless Recognition"
 description: "Recognize images and fetch IRCODEs with no camera UI: identifyImage, burst recognition and fetchIRCode"
-order: 7
+order: 8
 ---
 
 Three `suspend` functions on `IRKit` recognize images with no lens and no `IREngine`. All return an [`ImageModelShared`](../models/imagemodel-shared.md), or `null`, and throw `IllegalStateException` before [`IRKit.initialize`](../getting-started/initialize.md). They match `IRVision.identifyImage` and `fetchIRCode` on iOS.

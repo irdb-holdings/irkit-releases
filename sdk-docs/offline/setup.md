@@ -63,7 +63,8 @@ A single call downloads (or refreshes) the on-device IRCODE collection:
 
 ```kotlin
 IRKit.getInstance().prepopulateOfflineData { result ->
-    // result: OfflineSyncResult — fired on the main thread when the sync finishes
+    // result: OfflineSyncResult — on the main thread when a sync ran; NotAvailable and Skipped
+    // arrive at once, on the calling thread
     // e.g. enable the "open lens" button here
 }
 ```
@@ -72,7 +73,7 @@ IRKit.getInstance().prepopulateOfflineData { result ->
 
 ```java
 IRKit.Companion.getInstance().prepopulateOfflineData(false, result -> {
-    // Handle OfflineSyncResult on the main thread
+    // Handle OfflineSyncResult (main thread when a sync ran; NotAvailable and Skipped on this thread)
     return kotlin.Unit.INSTANCE;
 });
 ```

@@ -1,7 +1,7 @@
 ---
 title: "Camera Controls and Feedback"
 description: "Capture button, scan-to-site auto-launch, back button, Gaze Bounding Mode, frame quality and camera errors in IRKitLens"
-order: 6
+order: 7
 ---
 
 Optional `IRKitLens` parameters for how the camera behaves and what it tells your app. Each matches the `IRCameraView` modifier of the same name on iOS, except where noted. The policy and style types are in `com.irdb.irkitui.configuration`; `IRFrameQuality`, `IRQualityHint` and `IRCameraError` are in `com.irdb.irkit`.

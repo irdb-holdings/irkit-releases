@@ -42,7 +42,7 @@ fun prepopulateOfflineData(force: Boolean, onResult: (OfflineSyncResult) -> Unit
 | ------------ | ---------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `force`      | `Boolean`                          | `false` | When `false`, respects the resync window: if the collection was synced within `offlineResyncWindowMinutes`, the call does nothing and returns `Skipped`. Pass `true` to resync regardless. |
 | `onProgress` | `((IROfflineSyncProgress) -> Unit)?` | `null`  | Progress of the download, on the **main thread**                                                                                                                           |
-| `onResult`   | `(OfflineSyncResult) -> Unit`      | empty   | Fired on the **main thread** when the sync finishes. Safe to touch UI here.                                                                                                 |
+| `onResult`   | `(OfflineSyncResult) -> Unit`      | empty   | Fired when the sync finishes, on the **main thread**. `NotAvailable` and `Skipped` are reported at once, on the calling thread                                              |
 
 ### Behavior
 

@@ -18,7 +18,7 @@ This release brings the Android SDK in line with iOS and breaks source compatibi
 - The public API is limited to what these docs describe. Theming, the UI composables, `BackendService` and the DTOs (`ProductInCampaignDto` and others), `IREngine`'s methods, `IRKit.processRawImage` / `getSimilarImages` / `getProducts`, `AnalyticsClient`, `IRKITLog` and the rest of `irkit-logging` are no longer public; `ImageModel` is an opaque type (use `ImageModelShared`). IRCODE-app features (creation, saving, accounts) are removed from `IRKit` and `IRKitLens`. The consumer ProGuard rules keep only what IRKit reaches by name. The [Migration Guide](help/migration-2026-4.md#6-apis-that-are-no-longer-public) lists replacements.
 - Offline recognition is off until the app turns it on with `IRKit.offlineEngineEnabled = true`; `prepopulateOfflineData` returns `NotAvailable` while it is off, and an aborted sync is `Failed`.
 - Art-card matches are no result unless `IRKitConfiguration(showsArtCards = true)`.
-- IRKit string resources are prefixed `irkit_` (`close` → `irkit_close`, `ircode_not_found_title` → `irkit_ircode_not_found_title`, `lens_offline_*` → `irkit_lens_offline_*`).
+- IRKit-UI string resources are prefixed `irkit_` (`close` → `irkit_close`, `ircode_not_found_title` → `irkit_ircode_not_found_title`, `lens_offline_*` → `irkit_lens_offline_*`); `irkit-library`'s `error_*` messages keep their names.
 
 ### Added
 
@@ -48,7 +48,6 @@ This release brings the Android SDK in line with iOS and breaks source compatibi
 
 ### Fixed
 
-- `ImageModel.getLinkArray()` no longer throws `ClassCastException` when the image has a link.
 - Custom fields on result cards no longer show as a raw data map, and the compact card no longer flashes its thumbnail when the same image is recognized again.
 - Analytics events are no longer lost when the server rejects a batch, and one repeated event can no longer stall delivery.
 

@@ -1,7 +1,7 @@
 ---
 title: "Analytics for Your App"
 description: "Attach your user to IRKit's analytics, set the device ID, and record your own events"
-order: 7
+order: 9
 ---
 
 IRKit records scans, result views and link taps on its own. The `com.irdb:irkit-analytics` AAR lets your app attach its user to those events and record events of its own, with the same user, session, device and location fields. It mirrors `AnalyticsService` on iOS. Call everything here after [`IRKit.initialize`](../getting-started/initialize.md); events recorded earlier are dropped.

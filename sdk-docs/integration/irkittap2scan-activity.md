@@ -1,7 +1,7 @@
 ---
 title: "IRKitTap2ScanActivity"
 description: "Host the Tap2Scan lens over your video player in an Activity of your own"
-order: 7
+order: 11
 ---
 
 `IRKitTap2ScanActivity` is **not** a class shipped in the AARs. It is the recommended host pattern from the Tap2Scan sample app: a Kotlin `ComponentActivity` that hosts **your** media player plus a MATCH_PARENT [`Tap2ScanLens`](../tap2scan/tap2scanlens-api.md) overlay.

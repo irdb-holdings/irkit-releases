@@ -58,7 +58,7 @@ Tap2Scan.INSTANCE.initialize(getApplicationContext(), new IRKitConfiguration(key
 
 ## 3. Removed Client Configurations
 
-Builds no longer pick a client configuration at compile time. `ClientConfigBase`, `ClientConfig`, `LibraryClient`, `IrcodeConfig`, `KslConfig`, `LiveNationConfig`, `Tap2ScanConfig`, `ScanToSiteConfig`, `installInRepoConfiguration`, `IRKitUI.setPlaygroundActiveConfig`, `BuildConfig.LIBRARY_CLIENT` and the `-PirkitClient` build flag are gone. Everything they set is now an `IRKitConfiguration` value or an `IRKitLens` parameter:
+Builds no longer pick a client configuration at compile time. `ClientConfigBase`, `ClientConfig`, `LibraryClient`, `IrcodeConfig`, `KslConfig`, `LiveNationConfig`, `Tap2ScanConfig`, `ScanToSiteConfig`, `IRKitUI.setPlaygroundActiveConfig`, `BuildConfig.LIBRARY_CLIENT` and the `-PirkitClient` build flag are gone. Everything they set is now an `IRKitConfiguration` value or an `IRKitLens` parameter:
 
 | What the client configuration set                  | Now |
 | -------------------------------------------------- | --- |
@@ -181,5 +181,5 @@ The consumer ProGuard rules now keep only what IRKit reaches by name, not whole 
 - **Result card links open in the in-app browser** (Chrome Custom Tabs), except links marked Open in Browser and non-web links. The match bar opens the Open-in-Browser link. Handle `onResultLinkTapped` to open links yourself.
 - **No gallery or torch button.** Both belonged to the Snapshot mode's bottom bar, which is gone with the mode selector (section 5), so `enableCameraRoll`, `onSelectImage` and `onTorchToggle` have no effect in Live+ (`enableCameraRoll` has none on iOS either; a [known issue](../CHANGELOG.md#known-issues)). To search a photo the user picks, open the picker yourself and call [`IRKit.identifyImage(bitmap)`](../integration/headless-recognition.md).
 - **Similar models** can appear on expanded result cards for retail product IRCODEs.
-- **String resources are prefixed `irkit_`.** If you overrode IRKit strings: `close` → `irkit_close`, `ircode_not_found_title` → `irkit_ircode_not_found_title`, `create_ircode_*` → `irkit_create_ircode_*`, `lens_offline_*` → `irkit_lens_offline_*`. Every IRKit string can now be translated with `values-<lang>/strings.xml`.
+- **String resources are prefixed `irkit_`.** If you overrode IRKit strings: `close` → `irkit_close`, `ircode_not_found_title` → `irkit_ircode_not_found_title`, `lens_offline_*` → `irkit_lens_offline_*`. `irkit-library`'s `error_*` messages keep their names, and the `create_ircode_*` strings are gone with IRCODE creation. Every IRKit string can now be translated with `values-<lang>/strings.xml`.
 - **Binary change** to the `ImageModelShared` constructor and `copy` (new fields). Do not construct `ImageModelShared` yourself.
