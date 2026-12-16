@@ -2,6 +2,27 @@
 
 Releases of the IRKit Android libraries, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [26.25.0] - 2026-12-16
+
+This release fixes a security issue: every connection now checks the server's certificate. Apps can also pause Live+ scanning while they show their own UI, and pages the lens opens on its own now ask the app first. Move all four artifacts to `26.25.0` together. No source changes are needed.
+
+### Added
+
+- `IRKitLens(pausesLiveScanning: Boolean = false)`. While `true`, Live+ sends no frames for recognition and the lens's compressed result card is dismissed; the camera preview keeps running and capture-button captures are unaffected. A live match still in flight when the pause starts is dropped. `imageRecognitionObserver.lastSeenImageShared` keeps the last match through the pause. Set back to `false`, Live+ resumes and reports the IRCODE in view again. Bind it to the UI your app presents after `onIRCodeRecognized` returns `true`. Same name and behaviour as iOS `IRCameraView.pausesLiveScanning(_:)`.
+
+### Changed
+
+- Before `IRKitLens` opens a page outside the result card on a match, it calls `onIRCodeRecognized` and then `onResultLinkTapped`, with kind `SCAN_TO_SITE`, source `CALL_TO_ACTION_BUTTON`, and the decorated URL and its click ID. Returning `true` from either callback stops IRKit from opening the page; after `onResultLinkTapped` returns `true`, the app opens `info.url` itself and no card is shown. This applies to Live+ scan-to-site pages opened in a browser tab (with `autoLaunchScanToSite` on) and to capture-button matches. An app whose `onResultLinkTapped` returns `true` for every link now also receives these pages, and must open them itself.
+- A capture-button match whose on-scan link opens in a new window, or is not a web address, opens that link whatever `autoLaunchScanToSite` says, and the expanded result card waits under the browser for the user's return. A capture-button match whose on-scan link has private details opens that page in the in-app browser instead of showing the result card. Both match iOS.
+
+### Fixed
+
+- `IRKit.fetchIRCode(imageId)` called from a coroutine on the main thread returned `null` instead of the IRCODE.
+
+### Security
+
+- Every connection the SDK makes now checks the server's certificate and hostname, in every build and environment. Before, the image upload sent for recognition accepted any certificate and any hostname, and so did the API calls in the `development` environment, so a device on the same network could read or change that traffic. If you inspect SDK traffic through a proxy such as Charles, trust the proxy's CA in your app's network security configuration; see [Troubleshooting](help/troubleshooting.md#inspecting-sdk-traffic-through-a-proxy).
+
 ## [26.24.0] - 2026-12-03
 
 This release brings the Android SDK in line with iOS and breaks source compatibility. Read the [Migration Guide](help/migration-26-24-0.md) before upgrading.

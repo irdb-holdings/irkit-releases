@@ -46,6 +46,22 @@ Call `Tap2Scan.initialize(context, IRKitConfiguration(subscriptionKey, analytics
 
 Leave the video playing during scan. Do not pause in `onBeforeCapture`. See [Host-owned capture](../tap2scan/capture-modes.md#host-owned-capture).
 
+## Inspecting SDK Traffic Through a Proxy
+
+Since 26.25.0 the SDK checks every server certificate and hostname and never trusts a certificate on its own. A debugging proxy such as Charles that re-signs HTTPS traffic makes IRKit's requests fail until your app trusts the proxy's CA. For a debug build, install the proxy's root certificate on the device and trust user CAs only under `<debug-overrides>` in `res/xml/network_security_config.xml`:
+
+```xml
+<network-security-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>
+```
+
+Release builds need no change.
+
 ## Need Library Version for Support
 
 Use `IRKitUI.getBuildInfo().libraryVersion` (or `Tap2Scan.libraryVersion`), or the sample’s `BuildConfig.IRKIT_VERSION`. For detailed logs, set `IRKitConfiguration(enableDebugLogging = true)`.

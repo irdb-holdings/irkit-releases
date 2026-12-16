@@ -40,6 +40,7 @@ fun IRKitLens(
     autoLaunchScanToSite: IRAutoLaunchScanToSitePolicy = IRAutoLaunchScanToSitePolicy.fromLens,
     previewCard: (@Composable (ImageModelShared) -> Unit)? = null,
     detailCard: (@Composable (ImageModelShared) -> Unit)? = null,
+    pausesLiveScanning: Boolean = false,
 )
 ```
 

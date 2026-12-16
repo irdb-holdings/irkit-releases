@@ -21,10 +21,29 @@ IRKitLens(
 - Called on the main thread with the [`ImageModelShared`](../models/imagemodel-shared.md) of the match, once its details have loaded.
 - Called for live scanning and for a capture with the shutter.
 - Called once per IRCODE per match cycle: again only after the IRCODE left view or another one was recognized.
-- Return `true` to hide all of IRKit's result UI for that match (result cards, the scan-to-site auto-open, the capture details sheet) and show your own. Return `false` to let IRKit show it as well.
+- Return `true` to hide all of IRKit's result UI for that match (result cards, a page IRKit would open on its own, the capture details sheet) and show your own. Return `false` to let IRKit show it as well.
 - The scan is recorded in IRCODE's statistics either way.
 
 Same as `onIRCodeRecognized` on iOS.
+
+### Pausing Live+ Behind Your Own UI
+
+When `onIRCodeRecognized` returns `true` and your app covers the lens with its own screen or sheet, Live+ keeps scanning behind it. Bind `pausesLiveScanning` to that UI to stop it:
+
+```kotlin
+var selected by remember { mutableStateOf<ImageModelShared?>(null) }
+
+IRKitLens(
+    irEngine = irEngine,
+    onIRCodeRecognized = { image -> selected = image; true },
+    pausesLiveScanning = selected != null,
+)
+selected?.let { image ->
+    MyDetailSheet(image, onDismiss = { selected = null })
+}
+```
+
+While `pausesLiveScanning` is `true`, Live+ sends no frames for recognition, as it does while a result card is expanded; the camera preview keeps running and capture-button captures are unaffected. A live match still in flight when the pause starts is dropped: it never reaches `onIRCodeRecognized` and shows no card. IRKit's own compressed result card comes down when the pause starts (an expanded card stays), and [`lastSeenImageShared`](#watching-the-last-match) keeps the last match through the pause. Set back to `false`, Live+ resumes and forgets the last match, so the IRCODE still in view is reported again. Same name and behaviour as iOS `pausesLiveScanning`.
 
 ## Link and Product Taps
 
@@ -40,7 +59,7 @@ IRKitLens(
 )
 ```
 
-`onResultLinkTapped` is called for every link or product tap on a result card, after IRKit records the tap and before it navigates. Return `true` when you handled it (IRKit does not open it), `false` to let IRKit open it. It is not called for the scan-to-site auto-open.
+`onResultLinkTapped` is called for every link or product tap on a result card, after IRKit records the tap and before it navigates. Return `true` when you handled it (IRKit does not open it), `false` to let IRKit open it. It is also called before a page IRKit opens on its own: see [Pages IRKit Opens on Its Own](#pages-irkit-opens-on-its-own).
 
 The type, `com.irdb.irkitui.IRResultLinkTapInfo`, is the one Tap2Scan uses too; its fields are listed under [Tap2ScanLens API › Link Taps](../tap2scan/tap2scanlens-api.md#link-taps). If you open the link yourself, open `info.url`: on a third-party website it already carries the scan's attribution (`irclid`, `irsid`).
 
@@ -52,6 +71,20 @@ The type, `com.irdb.irkitui.IRResultLinkTapInfo`, is the one Tap2Scan uses too; 
 | A row of the **Similar models** list    | `PRODUCT`      | `SIMILAR_PRODUCT` (`openInNewWindow == true`)    |
 
 IRKit opens a web link in the in-app browser (Chrome Custom Tabs), except a link marked Open in Browser, which goes to the default browser; non-web links (`tel:`, `mailto:`, custom schemes) go to the app that handles them.
+
+### Pages IRKit Opens on Its Own
+
+Some matches open a page without a tap:
+
+- **Live+**, with `autoLaunchScanToSite` on: an IRCODE whose scan-to-site link opens in a new window opens in a browser tab, with no card.
+- **A capture** (the shutter): the IRCODE's on-scan link decides, whatever `autoLaunchScanToSite` says. A link marked Open in Browser, or one that is not a web address, opens in the default browser or the app that handles it, and the expanded result card waits underneath for the user's return. A link with private details opens in the in-app browser, with no card. As on iOS.
+
+IRKit asks your app twice before it opens such a page:
+
+1. `onIRCodeRecognized` runs first. Return `true` and nothing opens.
+2. Then `onResultLinkTapped` runs, with `kind` `SCAN_TO_SITE`, `source` `CALL_TO_ACTION_BUTTON`, and `info.url` carrying the scan's attribution and its `clickID`. Return `true` to open `info.url` yourself: IRKit opens nothing and shows no card. Return `false` and IRKit opens the page.
+
+A handler that returns `true` for every tap therefore also receives these pages, and has to open them itself. An app with neither callback sees the pages open as described above. The Live+ case asks `onResultLinkTapped` on Android only: on iOS, Live+ shows the site inside its expanded card and opens no page outside it.
 
 ### Similar Models
 

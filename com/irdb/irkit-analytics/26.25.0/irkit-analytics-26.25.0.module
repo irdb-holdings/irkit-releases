@@ -1,0 +1,132 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.irdb",
+    "module": "irkit-analytics",
+    "version": "26.25.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "irkit-analytics-26.25.0.aar",
+          "url": "irkit-analytics-26.25.0.aar",
+          "size": 413281,
+          "sha512": "f819d9e9a2f43644ab09b0737c7098acd5e021fb4924c8967dc2476daf08b9c0934f091914699cd3d324a2c2c65cfa2a41e36ac16acf61ec22e5b5c1141fcb4a",
+          "sha256": "db094df56367a58fdbdce91eabb0bb2af424f7e7ccaecaed18efdfadfc66f3b3",
+          "sha1": "27643dc2972ca487ad17d0dc1ca757d2921d5351",
+          "md5": "a54edc2a119c9a02fed2aa3983b04349"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.irdb",
+          "module": "irkit-logging",
+          "version": {
+            "requires": "26.25.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-android",
+          "version": {
+            "requires": "1.7.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.7.3"
+          }
+        },
+        {
+          "group": "com.google.code.gson",
+          "module": "gson",
+          "version": {
+            "requires": "2.10.1"
+          }
+        },
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-runtime-ktx",
+          "version": {
+            "requires": "2.9.0"
+          }
+        },
+        {
+          "group": "androidx.core",
+          "module": "core-ktx",
+          "version": {
+            "requires": "1.16.0"
+          }
+        },
+        {
+          "group": "com.google.android.gms",
+          "module": "play-services-location",
+          "version": {
+            "requires": "21.0.1"
+          }
+        },
+        {
+          "group": "com.google.android.gms",
+          "module": "play-services-ads-identifier",
+          "version": {
+            "requires": "18.0.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "irkit-analytics-26.25.0.aar",
+          "url": "irkit-analytics-26.25.0.aar",
+          "size": 413281,
+          "sha512": "f819d9e9a2f43644ab09b0737c7098acd5e021fb4924c8967dc2476daf08b9c0934f091914699cd3d324a2c2c65cfa2a41e36ac16acf61ec22e5b5c1141fcb4a",
+          "sha256": "db094df56367a58fdbdce91eabb0bb2af424f7e7ccaecaed18efdfadfc66f3b3",
+          "sha1": "27643dc2972ca487ad17d0dc1ca757d2921d5351",
+          "md5": "a54edc2a119c9a02fed2aa3983b04349"
+        }
+      ]
+    }
+  ]
+}
