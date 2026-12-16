@@ -224,6 +224,26 @@ IRCameraView()
 
 This is the best callback when you want to route to your own detail screen instead of using the built-in cards.
 
+### Pausing Live+ Behind Your Own UI
+
+When `onIRCodeRecognized` returns `true` and your app covers the lens with its own screen or sheet, Live+ keeps scanning behind it. Bind [`pausesLiveScanning(_:)`](../reference/ircameraview.md#pauseslivescanning_) to that UI to stop it:
+
+```swift
+@State private var selected: ImageModel?
+
+IRCameraView()
+    .onIRCodeRecognized { imageModel in
+        selected = imageModel
+        return true
+    }
+    .pausesLiveScanning(selected != nil)
+    .sheet(item: $selected) { imageModel in
+        MyDetailView(imageModel: imageModel)
+    }
+```
+
+While the value is `true`, Live+ sends no frames for recognition, as it does behind an expanded result card, and IRKit's own result card is taken down. The camera preview keeps running. [`IRVision.lastRecognizedIRCode`](../reference/irvision.md#lastrecognizedircode) keeps the match through the pause. When the value goes back to `false`, Live+ resumes, `lastRecognizedIRCode` clears until Live+ sees an IRCODE again, and the IRCODE still in view is reported to `onIRCodeRecognized` again.
+
 ### No Match
 
 Use [`onIRCodeNotRecognized(_:)`](../reference/ircameraview.md#onircodenotrecognized_) to find out when a capture finds nothing. It fires once after a capture-button shot whose search, online or offline, finds no IRCODE, and receives the query image IRKit searched with: the photo turned upright, or the gaze crop in [Gaze Bounding Mode](camera-view.md#gaze-bounding-mode).
@@ -315,7 +335,14 @@ Some IRCODEs include an embeddable scan-to-site link. By default IRKit shows the
 - [`IRAutoLaunchScanToSitePolicy.enabled`](../reference/irautolaunchscantositepolicy.md#irautolaunchscantositepolicyenabled): always skip the collapsed card and expand straight into the in-card web view, regardless of the lens flag.
 - [`IRAutoLaunchScanToSitePolicy.disabled`](../reference/irautolaunchscantositepolicy.md#irautolaunchscantositepolicydisabled): always show the collapsed card first, regardless of the lens flag.
 
-Applies to Live+ recognition. A Snapshot capture always presents its result directly.
+Applies to Live+ recognition. A capture-button shot ignores the policy and follows the matched IRCODE's on-scan link:
+
+- A web link that can show inside the card opens the expanded result card straight on its page.
+- A link marked to open in a new window, or one that isn't a web link, opens in the browser or the app that owns it, and the expanded result card waits underneath, so the user comes back to the result.
+- A link with private details opens in the in-app Safari view, with no card behind it.
+- With no on-scan link, the shot presents its result directly.
+
+Before either of the pages outside the card opens, IRKit asks your app: see [Pages IRKit opens on its own](link-interception.md#pages-irkit-opens-on-its-own).
 
 ```swift
 IRCameraView()

@@ -2,6 +2,23 @@
 
 Releases of IRKit for iOS, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [26.25.0] - 2026-12-16
+
+Apps can pause Live+ scanning while they show their own UI, and a shutter capture now shows its scan-to-site page reliably and asks the app before opening a page outside the result card.
+
+### Added
+
+- `IRCameraView.pausesLiveScanning(_:)` pauses Live+ while `true`: no frames are sent for recognition, IRKit's own result card is dismissed, and the camera preview keeps running. `IRVision.lastRecognizedIRCode` keeps the last match through the pause; setting the value back to `false` resumes Live+ and reports the IRCODE in view again. Bind it to the UI your app presents after `onIRCodeRecognized` returns `true`.
+
+### Changed
+
+- Before a shutter capture opens a page outside the result card (an on-scan link marked to open in a new window, a link that is not a web address, or a private-details page), IRKit calls `onIRCodeRecognized` and then `onResultLinkTapped`, with `kind` `.scanToSite`, `source` `.callToActionButton`, and the decorated URL and click ID. Returning `true` from either callback stops IRKit from opening the page; after `onResultLinkTapped` returns `true`, the app opens `info.url` itself. An app whose `onResultLinkTapped` returns `true` for every link now also receives these pages, and must open them itself.
+
+### Fixed
+
+- Fixed an issue where a shutter capture of an IRCODE with an in-app scan-to-site link showed no result; the expanded result card now opens directly on the page.
+- Fixed an issue where returning from a page that a shutter capture opened in the browser showed the live camera instead of the IRCODE's result card.
+
 ## [26.24.0] - 2026-12-03
 
 Feature parity with IRKit for Android: tap-to-scan gains a built-in scan button, a recognized-model callback and host-owned capture; the camera view reports misses; apps can observe the last recognized IRCODE, read the SDK version and show open-source credits. This release removes `IRCameraMode` and the mode-selector modifiers of `IRCameraView`, deprecated with no effect since the camera became Live+ only: delete the calls.

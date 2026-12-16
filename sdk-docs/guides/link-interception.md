@@ -100,6 +100,15 @@ struct CameraScreen: View {
 }
 ```
 
+## Pages IRKit Opens on Its Own
+
+A capture-button shot can open a page without a tap: the matched IRCODE's on-scan link, when it is marked to open in a new window, isn't a web link, or has private details (see [Auto-launching Scan-to-site](camera-view.md#auto-launching-scan-to-site)). IRKit asks your app twice before it opens such a page:
+
+1. [`onIRCodeRecognized(_:)`](../reference/ircameraview.md#onircoderecognized_) runs first. Return `true` and nothing opens: IRKit sends no link or view event and shows no card, and the match stays in [`IRVision.lastRecognizedIRCode`](../reference/irvision.md#lastrecognizedircode).
+2. Then `onResultLinkTapped(_:)` runs, with `kind` `.scanToSite`, `source` `.callToActionButton`, the page's `url` with its click ID, and the link's own `openInNewWindow` and `privateDetails`. Return `true` to open `info.url` yourself: IRKit opens nothing and shows no card. Return `false` and IRKit opens the page.
+
+A handler that returns `true` for every tap therefore also receives these pages, and has to open them itself. An app with neither callback sees the pages open as before.
+
 ## Common Patterns
 
 Typical host-app implementations include:

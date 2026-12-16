@@ -268,7 +268,7 @@ Mirrors the contract of [`onResultLinkTapped(_:)`](ircameraview.md#onresultlinkt
 - Return `false` (the default for hosts that just want analytics) to let the SDK present its built-in result card alongside delivering the `ImageModel` to your closure.
 - Return `true` to take full control of the post-recognition UX. The SDK will not show a preview card, expanded card, scan-to-site banner, or any other result UI for this match — it’s all yours.
 
-The closure is invoked at most once per `imageID` per active match cycle (re-entering the lens or scanning a different IRCODE resets the dedup).
+The closure is invoked at most once per `imageID` per active match cycle (re-entering the lens or scanning a different IRCODE resets the dedup). When a match would open a page outside the card on its own, the closure is called before that page opens, and returning `true` keeps it from opening.
 
 ### onResultLinkTapped(_:)
 
@@ -280,8 +280,40 @@ Registers a callback for result-card link taps (links, scan-to-site, and product
 
 #### Discussion
 
+It also sees a page IRKit is about to open on its own outside the card after a shutter capture: an on-scan link that opens in a new window or is not a web link, or a private-details page. That comes after [`onIRCodeRecognized(_:)`](ircameraview.md#onircoderecognized_) let the match through, with `kind` `IRResultLinkTapInfo.Kind.scanToSite` and `source` `IRResultLinkTapInfo.Source.callToActionButton`. Returning `true` there means you open `info.url` yourself: IRKit opens nothing and shows no card for the match.
+
 - Returns `true` if the host app handled the tap and IRKit should **skip** its default navigation.
 - Returns `false` to let IRKit continue with its default navigation (e.g. Safari / deep link).
+
+### pausesLiveScanning(_:)
+
+Pauses Live+ scanning while your own UI covers the lens, the way IRKit pauses it while its result card is expanded.
+
+```swift
+@MainActor func pausesLiveScanning(_ paused: Bool) -> IRCameraView
+```
+
+**Parameters**
+
+- `paused`: Whether Live+ scanning is paused. Defaults to `false`.
+
+#### Return Value
+
+A modified IRCameraView.
+
+#### Discussion
+
+While `paused` is `true`, Live+ sends no frames for recognition, IRKit’s own result card is taken down, and a result still in flight is dropped. The camera preview keeps running behind your UI, so it doesn’t freeze or go black. Set it back to `false` when your UI is gone, and Live+ resumes on its own; like closing the result card, it forgets the last match, so the same IRCODE is reported again. [`lastRecognizedIRCode`](irvision.md#lastrecognizedircode) keeps the match through the pause, so your UI can read it, and clears on resume until Live+ sees an IRCODE again.
+
+Bind it to your presentation state, for example a sheet you open from [`onIRCodeRecognized(_:)`](ircameraview.md#onircoderecognized_):
+
+```swift
+IRCameraView()
+    .onIRCodeRecognized { model in showSheet(for: model); return true }
+    .pausesLiveScanning(isSheetOpen)
+```
+
+The value is read on every update, so it can change while the lens is on screen. It has no effect on captures from the capture button.
 
 ### previewCard(content:)
 
