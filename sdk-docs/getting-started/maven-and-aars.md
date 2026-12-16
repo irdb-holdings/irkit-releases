@@ -6,13 +6,13 @@ order: 2
 
 IRKit publishes Android libraries (AARs) to a public Maven host. No credentials are required for the client releases repository.
 
-**Documented library version:** `26.25.0`
+**Documented library version:** `26.25.1`
 
 > **Version number:** IRKit Android now uses the same version number as IRKit iOS. `26.24.0` is the release after `2026.3.082020261126`, even though Gradle, Maven and other build tools order it as lower, so update the version by hand this once:
 >
 > - Move all four artifacts (`irkit-library`, `irkit-ui`, `irkit-analytics`, `irkit-logging`) to the same `26.x` version together. Gradle's conflict resolution picks `2026.3.082020261126` for any IRKit artifact that is still requested at 2026.3, directly or through another library.
 > - Dependabot and Renovate will not offer the `26.x` versions, and may offer `2026.3.082020261126` as an upgrade. Ignore that update.
-> - Dynamic versions such as `2026.+` or `+` keep resolving to 2026.3. Pin the version, such as `26.25.0`.
+> - Dynamic versions such as `2026.+` or `+` keep resolving to 2026.3. Pin the version, such as `26.25.1`.
 
 ## Repository
 
@@ -40,7 +40,7 @@ All four artifacts are published under the same version. Use one version string 
 ## Gradle Dependencies
 
 ```kotlin
-val irkitVersion = "26.25.0" // pin the version IRKit provides
+val irkitVersion = "26.25.1" // pin the version IRKit provides
 
 implementation("com.irdb:irkit-library:$irkitVersion")
 implementation("com.irdb:irkit-ui:$irkitVersion")

@@ -2,6 +2,14 @@
 
 Releases of the IRKit Android libraries, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [26.25.1] - 2026-12-16
+
+An Android-only patch release. Move all four artifacts to `26.25.1` together. No source changes are needed.
+
+### Fixed
+
+- Closing `IRKitLens`, or ending a Tap2Scan session, no longer waits for the network or the device's storage on the main thread. On a slow connection the app could freeze for several seconds as the lens closed, long enough to trigger an "app not responding" report. Analytics events are still recorded in order and sent in the background.
+
 ## [26.25.0] - 2026-12-16
 
 This release fixes a security issue: every connection now checks the server's certificate. Apps can also pause Live+ scanning while they show their own UI, and pages the lens opens on its own now ask the app first. Move all four artifacts to `26.25.0` together. No source changes are needed.
