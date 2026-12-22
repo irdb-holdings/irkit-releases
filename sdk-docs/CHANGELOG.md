@@ -2,6 +2,21 @@
 
 Releases of the IRKit Android libraries, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [26.25.2] - 2026-12-22
+
+An Android-only patch release. Move all four artifacts to `26.25.2` together. No source changes are needed.
+
+### Changed
+
+- The short-lived search key is saved in the app's cache directory, reused until it expires and renewed in the background, as in the iOS SDK. Before, the SDK requested one each time the lens opened. A search is sent only with such a key: until the first one arrives, a search waits up to 2 seconds for it.
+- `irkit-library` and `analytics` now depend on `com.squareup.okhttp3:okhttp:4.12.0`, the version `irkit-ui` already brought in, so an app gets no new library.
+
+### Fixed
+
+- While the search key can't be obtained or is refused, the SDK waits 2 to 30 seconds between tries. Before, it tried again on every camera frame, about three times a second.
+- A search refused because of its key is sent again once with a new key. Before, that search was lost.
+- Requests and pictures try a server's IPv4 addresses before its IPv6 ones and give each address 3 seconds to connect, so recognition and pictures work on a Wi-Fi network that hands out IPv6 but doesn't route it.
+
 ## [26.25.1] - 2026-12-16
 
 An Android-only patch release. Move all four artifacts to `26.25.1` together. No source changes are needed.
